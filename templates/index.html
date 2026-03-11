@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="am">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Habtie Tesfaw | IT Professional</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+    <canvas id="particleCanvas"></canvas>
+
+    <nav>
+        <div class="logo">Habtie<span>.dev</span></div>
+        <div class="nav-links">
+            <a href="#home">Home</a>
+            <a href="#about">About</a>
+            <a href="#services">Services</a>
+            <a href="#skills">Skills</a>
+            <a href="#projects">Projects</a>
+            <a href="#contact">Contact</a>
+        </div>
+    </nav>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        {% for category, message in messages %}
+          <div class="flash-msg">{{ message }}</div>
+        {% endfor %}
+      {% endif %}
+    {% endwith %}
+
+    <header class="hero" id="home">
+        <div class="hero-content">
+            <div class="image-wrapper">
+                <img src="{{ url_for('static', filename='profile.jpg') }}" alt="Habtie Tesfaw" class="hero-img">
+            </div>
+            
+            <h1 class="glitch-text">ሰላም! እኔ ሀብቴ ተስፋው እባላለሁ</h1>
+            
+            <div class="type-wrap">
+                <span class="typewriter"></span>
+            </div>
+            
+            <div class="btn-group">
+                <a href="https://github.com/habtie" class="btn btn-github" target="_blank"><i class="fab fa-github"></i> GitHub</a>
+                <a href="https://www.linkedin.com/in/habtie-tesfaw-80a271312" class="btn btn-linkedin" target="_blank"><i class="fab fa-linkedin"></i> LinkedIn</a>
+                <a href="https://t.me/habti_t" class="btn btn-telegram" target="_blank"><i class="fab fa-telegram"></i> Telegram</a>
+                <a href="tel:+251938649925" class="btn btn-call"><i class="fas fa-phone"></i> Call</a>
+            </div>
+        </div>
+    </header>
+
+    <main class="container">
+        
+        <div class="stats-container">
+            <div class="stat-item"><h3>3+</h3><p>Years Experience</p></div>
+            <div class="stat-item"><h3>10+</h3><p>Projects</p></div>
+            <div class="stat-item"><h3>5+</h3><p>Certificates</p></div>
+        </div>
+
+        <section class="card dynamic-card" id="services">
+            <h2><i class="fas fa-laptop-code"></i> የምሰጣቸው አገልግሎቶች</h2>
+            <div class="services-grid">
+                <div class="service-card">
+                    <i class="fas fa-mobile-alt"></i>
+                    <h4>App Development</h4>
+                    <p>በ Flutter እና Dart ጥራት ያላቸው ሞባይል አፕሊኬሽኖችን እሰራለሁ።</p>
+                </div>
+                <div class="service-card">
+                    <i class="fas fa-network-wired"></i>
+                    <h4>IT Support</h4>
+                    <p>የኔትወርክ ዝርጋታ እና የኮምፒውተር ጥገና አገልግሎት እሰጣለሁ።</p>
+                </div>
+            </div>
+        </section>
+
+        <section class="card dynamic-card" id="about">
+            <h2><i class="fas fa-user-graduate"></i> የትምህርት ዝግጅት እና ልምድ</h2>
+            <div class="timeline">
+                <div class="info-box">
+                    <p class="tag">Education</p>
+                    <p><strong>BSc in Information Technology</strong></p>
+                    <p>ዋቸሞ ዩኒቨርሲቲ (Wachemo University) | 2021 - 2024</p>
+                </div>
+            </div>
+        </section>
+
+        <section class="card dynamic-card" id="projects">
+            <h2><i class="fas fa-lightbulb"></i> ዋና ዋና ፕሮጀክቶች</h2>
+            <div class="project-grid">
+                <div class="project-item">
+                    <h4>Procurement Management System</h4>
+                    <p>ለዋቸሞ ዩኒቨርሲቲ የተሰራ የንብረት ግዥ አስተዳደር ሲስተም።</p>
+                </div>
+            </div>
+        </section>
+
+        <section class="card dynamic-card" id="contact">
+            <h2><i class="fas fa-paper-plane"></i> መልዕክት ይላኩልኝ</h2>
+            <form action="{{ url_for('send_message') }}" method="POST" id="contact-form">
+                <input type="text" name="name" placeholder="ስምዎ" required>
+                <input type="email" name="email" placeholder="ኢሜይል" required>
+                <textarea name="message" placeholder="መልዕክትዎ..." rows="4" required></textarea>
+                <button type="submit" class="btn btn-primary">መልክቱን ላክ</button>
+            </form>
+        </section>
+
+    </main>
+
+    <footer>
+        <p>&copy; 2026 Habtie Tesfaw | IT Professional</p>
+        <p class="location"><i class="fas fa-map-marker-alt"></i> Gambela, Ethiopia 🇪🇹</p>
+    </footer>
+<div id="customAlert" class="custom-alert">
+    <div class="alert-content">
+        <i class="fas fa-bell alert-icon"></i>
+        <p id="alertMessage"></p>
+        <button onclick="closeAlert()" class="alert-btn">እሺ</button>
+    </div>
+</div>
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>
