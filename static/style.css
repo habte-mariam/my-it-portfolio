@@ -338,3 +338,51 @@ textarea:focus {
         font-size: 1.8rem;
     }
 }
+
+/* --- Mobile Fixes by Gemini --- */
+@media (max-width: 480px) {
+
+    /* 1. ካርዶቹ ስልክ ላይ እንዳይቆረጡ grid ማስተካከያ */
+    .services-grid,
+    .project-grid {
+        grid-template-columns: 1fr;
+        /* ስልክ ላይ አንድ ረድፍ ብቻ እንዲሆኑ */
+        gap: 15px;
+        padding: 0 10px;
+        /* ከዳር እና ከዳር ትንሽ ክፍተት እንዲኖር */
+    }
+
+    /* 2. የካርዶቹ padding ማስተካከል */
+    .dynamic-card {
+        padding: 25px 15px;
+    }
+
+    /* 3. Container-ው ስልክ ላይ እንዳይጣበቅ */
+    .container {
+        padding: 0 15px 60px;
+    }
+
+    /* 4. በስልክ ሰዓት ምስሉ ትንሽ እንዲያንስ */
+    .image-wrapper {
+        width: 220px;
+        height: 280px;
+    }
+}
+
+/* --- Footer Center Fix --- */
+footer {
+    text-align: center;
+    padding: 40px 5%;
+    background: rgba(15, 23, 42, 0.9);
+    border-top: 1px solid var(--glass-border);
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+}
+
+.footer-content {
+    text-align: center;
+    width: 100%;
+}
