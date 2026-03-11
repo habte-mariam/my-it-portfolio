@@ -33,20 +33,29 @@ else:
 
 
 def get_user_location():
+    # Render ላይ እውነተኛውን IP ለማግኘት
+    user_ip = request.headers.getlist(
+        "X-Forwarded-For")[0] if request.headers.getlist("X-Forwarded-For") else request.remote_addr
+
+    # IPው Localhost ከሆነ (127.0.0.1) API መጥራት አያስፈልግም
+    if user_ip == "127.0.0.1":
+        return "Localhost, Ethiopia", user_ip
+
     try:
-        if request.headers.getlist("X-Forwarded-For"):
-            user_ip = request.headers.getlist("X-Forwarded-For")[0]
-        else:
-            user_ip = request.remote_addr
+        # Timeout ሰዓቱን ወደ 2 ሰከንድ ዝቅ እናድርገው (ቶሎ እንዲከፍት)
+        # ip-api.com ከ ipapi.co ይልቅ ለነፃ ተጠቃሚዎች ፈጣን ነው
+        geo_url = f"http://ip-api.com/json/{user_ip}"
+        geo_data = requests.get(geo_url, timeout=2).json()
 
-        geo_url = f"https://ipapi.co/{user_ip}/json/"
-        geo_data = requests.get(geo_url, timeout=5).json()
-        city = geo_data.get('city', 'Unknown City')
-        country = geo_data.get('country_name', 'Unknown Country')
-        return f"{city}, {country}", user_ip
-    except:
-        return "Unknown Location", "0.0.0.0"
-
+        if geo_data.get('status') == 'success':
+            city = geo_data.get('city', 'Unknown City')
+            country = geo_data.get('country', 'Unknown Country')
+            return f"{city}, {country}", user_ip
+        return "Unknown Location", user_ip
+    except Exception as e:
+        # APIው ከዘገየ ወይም ስህተት ካሳየ ወዲያውኑ Unknown ብሎ ያልፋል (ዌብሳይቱ አይሽከረከርም)
+        print(f"Location detection timed out or failed: {e}")
+        return "Unknown Location", user_ip
 # 3. የዌብሳይቱ ክፍሎች
 
 
