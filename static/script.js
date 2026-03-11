@@ -1,6 +1,6 @@
 /* Habtie Tesfaw - Modern Custom Alerts & Background 2026 */
 document.addEventListener('DOMContentLoaded', () => {
-    
+
     // 1. Tech Background
     const canvas = document.getElementById('particleCanvas');
     const ctx = canvas.getContext('2d');
@@ -34,19 +34,13 @@ document.addEventListener('DOMContentLoaded', () => {
 
     window.showAlert = (msg) => {
         alertMsg.textContent = msg;
-        alertBox.classList.add('show');
+        alertBox.style.display = 'flex';
+        setTimeout(() => { alertBox.classList.add('show'); }, 10);
     };
 
     window.closeAlert = () => {
         alertBox.classList.remove('show');
-        setTimeout(() => { alertBox.style.display = 'none'; }, 400); // አኒሜሽኑ ሲያልቅ መደበቅ
-    };
-    
-    // ለ display: flex አያያዝ
-    window.showAlert = (msg) => {
-        alertMsg.textContent = msg;
-        alertBox.style.display = 'flex';
-        setTimeout(() => { alertBox.classList.add('show'); }, 10);
+        setTimeout(() => { alertBox.style.display = 'none'; }, 400);
     };
 
     // 3. Interactions
@@ -66,7 +60,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // ፎቶው ላይ ሽክርክሪት + Alert
     const heroImg = document.querySelector('.hero-img');
-    if(heroImg) {
+    if (heroImg) {
         heroImg.onclick = () => {
             heroImg.classList.add('spin-active');
             showAlert(photoAlerts[Math.floor(Math.random() * photoAlerts.length)]);
@@ -74,9 +68,15 @@ document.addEventListener('DOMContentLoaded', () => {
         };
     }
 
-    // ካርዶቹ ላይ Alert ብቻ (ሽክርክሪት የለም)
+    // ካርዶቹ ላይ Alert (Input ወይም Button ላይ ሲሆን እንዳይሰራ ተደርጓል)
     document.querySelectorAll('.card').forEach(card => {
-        card.onclick = () => {
+        card.onclick = (e) => {
+            // የተነካው ነገር ጽሁፍ መጻፊያ ወይም አዝራር ከሆነ Alert አታሳይ
+            const forbiddenTags = ['INPUT', 'TEXTAREA', 'BUTTON', 'A', 'I'];
+            if (forbiddenTags.includes(e.target.tagName)) {
+                return;
+            }
+
             const msg = cardAlerts[card.id] || "ሀብቴ ተስፋው - IT Professional";
             showAlert(msg);
         };
@@ -85,13 +85,14 @@ document.addEventListener('DOMContentLoaded', () => {
     // 4. Typewriter
     const tw = document.querySelector('.typewriter');
     const roles = ["IT Professional", "Software Developer", "Flutter Expert"];
-    let r=0, c=0, del=false;
+    let r = 0, c = 0, del = false;
     function type() {
+        if (!tw) return;
         const full = roles[r];
         tw.textContent = del ? full.substring(0, c--) : full.substring(0, c++);
-        if (!del && c > full.length) { del=true; setTimeout(type, 2000); }
-        else if (del && c<0) { del=false; r=(r+1)%roles.length; setTimeout(type, 500); }
+        if (!del && c > full.length) { del = true; setTimeout(type, 2000); }
+        else if (del && c < 0) { del = false; r = (r + 1) % roles.length; setTimeout(type, 500); }
         else setTimeout(type, del ? 50 : 150);
     }
-    if(tw) type();
+    type();
 });
