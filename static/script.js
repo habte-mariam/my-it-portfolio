@@ -1,7 +1,7 @@
 /* Habtie Tesfaw - Modern Custom Alerts & Background 2026 */
 document.addEventListener('DOMContentLoaded', () => {
 
-    // 1. Tech Background
+    // 1. Tech Background (Animated Circles)
     const canvas = document.getElementById('particleCanvas');
     const ctx = canvas.getContext('2d');
     let width, height, centerX, centerY;
@@ -28,14 +28,17 @@ document.addEventListener('DOMContentLoaded', () => {
     }
     draw();
 
-    // 2. Custom Alert Function
+    // 2. Custom Kelvin Alert Function
     const alertBox = document.getElementById('customAlert');
     const alertMsg = document.getElementById('alertMessage');
 
     window.showAlert = (msg) => {
         alertMsg.textContent = msg;
         alertBox.style.display = 'flex';
-        setTimeout(() => { alertBox.classList.add('show'); }, 10);
+        // Kelvin Pop Effect (Scale & Fade)
+        setTimeout(() => {
+            alertBox.classList.add('show');
+        }, 10);
     };
 
     window.closeAlert = () => {
@@ -43,46 +46,100 @@ document.addEventListener('DOMContentLoaded', () => {
         setTimeout(() => { alertBox.style.display = 'none'; }, 400);
     };
 
-    // 3. Interactions
-    const photoAlerts = [
-        "አይዞህ! 360 ዲግሪ መዞር እችላለሁ! 🌀",
-        "IT Support ነኝ እንጂ ፎቶ ሞዴል አይደለሁም! 💻",
-        "ሀብቴ ተስፋው እባላለሁ፣ ስራ ላይ ነኝ! ✨"
+    // 3. 50+ Variety Messages (ሀብቴን አትንኩት!)
+    const messages = [
+        "አትንኩኝ አልኩ እኮ! 😠", "ኧረ ተው ስራ ላይ ነኝ! 👨‍💻", "አሁንም? እስኪ ሌላ ቦታ ንካ! 😂",
+        "ይህ ካርድ Glassmorphism ይባላል! ✨", "Flutter የኔ ምርጥ ጓደኛ ነው! 💙", "Dart ታውቃለህ? 🎯",
+        "Wachemo ዩኒቨርሲቲን ታውቃለህ? 🎓", "ጋምቤላ ላይ ኢንተርኔት እንዴት ነው? 🌍", "IT Support ማለት እኔ ነኝ! 💻",
+        "ሲስተምህ ተበላሽቷል? ጠይቀኝ! 🛠️", "የ CV Maker Pro ባለቤት ነኝ! 📱", "Supabase ከ Firebase ይሻላል? ⚡",
+        "Clean Code መጻፍ የህይወት ግቤ ነው! 🧹", "የ Procurement ሲስተም ሰርቻለሁ! 📊", "Python ወይስ Dart? 🐍",
+        "አትጫወትብኝ! ኮድ እየጻፍኩ ነው! ⌨️", "Vercel ፍጥነትን ይሰጣል! 🚀", "Frontend መስራት ደስ ይላል! 🎨",
+        "Backend ላይ SQL እጠቀማለሁ! 🗄️", "ሀብቴ ተስፋው እባላለሁ! 👋", "አንተን ማን ጠራህ? 😂",
+        "ይህን በተን ለምን ነካኸው? 🤔", "እሺ አሁን ይበቃል፣ ሂድና ስራ! 🚶‍♂️", "እባክህ ፎቶዬን አትንካው! 🖼️",
+        "IT ጥበብ ነው፣ ለሚችልበት! 🎭", "በቅርቡ አዲስ አፕ እለቃለሁ! 🔔", "ኢትዮጵያ በቴክኖሎጂ ታድጋለች! 🇪🇹",
+        "GitGuardian API Keyዬን ጠብቆልኛል! 🔐", "Security ላይ ጥንቁቅ ነኝ! 🛡️", "Resumeህን ሰርተሃል? 📄",
+        "ምርጥ ፖርትፎሊዮ ይፈልጋሉ? 💼", "AI የወደፊት ጉዟችን ነው! 🤖", "Gemini API ተጠቅመህ ታውቃለህ? 🧠",
+        "አትንኩኝ እያልኩ ደጋገምክ እኮ! 🙄", "ምንም የለም እዚህ ጋር! ❌", "እስኪ ወደ ታች ውረድና Projects እይ! 👇",
+        "ስራ ካለህ Contact ገጽ ላይ ጻፍልኝ! 📩", "የ IT ፎርሙላን ታውቃለህ? 🧪", "Debug ማድረግ ሰልችቶኛል! 🐛",
+        "ለሊት መስራት እወዳለሁ! 🌙", "ቡና መጠጣት ለ IT ሰው ግድ ነው! ☕", "እንግሊዝኛ ወይስ አማርኛ? 🗣️",
+        "አሁን 50 መልዕክት ሊሞላ ነው! 🎊", "ሀብቴ - IT Professional! ✨", "አሁንም እየነካኸኝ ነው? 😲",
+        "በቃ አረፍ በል ትንሽ! 🛋️", "ኮምፒውተርህ ቫይረስ እንዳይዝበት! 🦠", "Hardware ጥገናም እችላለሁ! 🔧",
+        "እንኳን በደህና መጣህ ወደ ዌብሳይቴ! 🙏", "መልካም ጊዜ ይሁንልህ! 🌈", "Error 404: ሀብቴ አልተገኘም! (ቀልድ ነው) 😂",
+        "Internet የለም ቢባል ምን ታደርጋለህ? 😱",
+        "WiFi Password ለመለመን አታፍርም አይደል? 📶",
+        "ኮድ መጻፍ ልክ እንደ መኪና መንዳት ነው! 🚗",
+        "ስማርት ስልክህ ካንተ በላይ ስማርት ነው? 📱",
+        "IT ሰው ካልሆንክ ይሄን አትነካካ! ⚠️",
+        "Habtie Tesfaw - Full Stack Developer! ✨",
+        "JavaScript ለምን እንዲህ ከባድ ሆነ? 😫",
+        "Bug ሲገኝ ደስ ይላል፣ Fix ሲሆን ደግሞ ይበልጣል! 🐛",
+        "አፕሊኬሽንህ Crash ካደረገ 'Restart' አድርገው! 🔄",
+        "Windows ወይስ Linux? ምርጫው ያንተ ነው! 🐧",
+        "MacBook ይኖርህ ይሆን? 💻",
+        "AI ስራችንን ይወስድብናል? አይመስለኝም! 🤖",
+        "ትላንት በህልሜ ኮድ ስጽፍ አደርኩ! 💤",
+        "የኔ ምርጥ ቋንቋ Dart ነው! 🎯",
+        "GitHub ላይ ኮከብ ስጠኝ! ⭐",
+        "IT Support ማለት የሰዎችን ህይወት ማቅለል ነው! 🤝",
+        "የኔ ዌብሳይት ፈጣን ነው አይደል? ⚡",
+        "Data Science መማር ትፈልጋለህ? 📊",
+        "Cyber Security በጣም ወሳኝ ነው! 🛡️",
+        "Habtie Tesfaw - IT Professional since 2024! 🎓",
+        "አሁን መቶ ሊሞላ ነው፣ አትንካኝ በቃ! 🛑",
+        "ይህ መልዕክት ለተጠቃሚው ክብር የተጻፈ ነው! 🙏",
+        "የኮምፒውተር ሳይንስ ፍቅር ነው! ❤️",
+        "Frontend ዲዛይን ላይ ጎበዝ ነኝ! 🎨",
+        "Backend ሲስተም በ Supabase የተገነባ ነው! 🗄️",
+        "Flask የ Python ምርጥ ስጦታ ነው! 🐍",
+        "Vercel Deployment አሪፍ ነው! 🚀",
+        "ዛሬ ምን አዲስ ነገር ተማርክ? 🧠",
+        "IT Professional መሆን ታላቅ ኩራት ነው! 🏅",
+        "ለማንኛውም ሲስተም እኔን ጥራኝ! 📞",
+        "የ procurement system በ PHP ሰርቼ አውቃለሁ! 🐘",
+        "Flutter ስትጠቀም ደስ ይላል! 💙",
+        "ስራህን በቴክኖሎጂ ቀይረው! 🔄",
+        "ወደ ፊት ብዙ ስራዎች እሰራለሁ! 🔮",
+        "Habtie - ሰራተኛ እና ታታሪ! 💪",
+        "አትንኩኝ ያልኩት ለጨዋታ ነው! 😉",
+        "የቴክኖሎጂ አለም ሰፊ ነው! 🌌",
+        "አዳዲስ ቋንቋዎችን መማር አቁመህ ታውቃለህ? 📚",
+        "ኮድ መጻፍ ማለት ችግር መፍታት ነው! 🧩",
+        "ሲስተምህ ከዘገየ መፍትሄው እኔ ጋር ነው! ⏱️",
+        "የዌብሳይትህ ደህንነት ተጠብቋል? 🔒",
+        "Cloud Computing የወደፊት ጉዟችን ነው! ☁️",
+        "Habtie - የ IT አማካሪዎ! 💼",
+        "በቴክኖሎጂ ዓለም የሁልጊዜ ተማሪ ነኝ! 🎓",
+        "IT የህይወታችን አካል ሆኗል! 🌐",
+        "መልካም እድል ለሁላችንም! 🍀",
+        "የኔ አላማ ሰዎችን መርዳት ነው! 🤝",
+        "አሁን 100 ሆነ! በቃ አረፍ በል! 🎉",
+        "Habtie - Gambella, Ethiopia! 🇪🇹"
     ];
 
-    const cardAlerts = {
-        'services': "ምርጥ አፕሊኬሽን ይፈልጋሉ? ትክክለኛው ቦታ ላይ ነዎት! 🚀",
-        'about': "ከዋቸሞ እስከ ጋምቤላ - የቴክኖሎጂ ጉዞዬን እያዩ ነው! 🎓",
-        'skills': "እነዚህን Tools ተጠቅሜ ማንኛውንም ሲስተም መስራት እችላለሁ! 🛠️",
-        'projects': "ለዩኒቨርሲቲ እና ለግል የሰራኋቸው ምርጥ ስራዎች! 💡",
-        'contact': "መልዕክትህን በጉጉት እጠብቃለሁ፣ ቶሎ እመልሳለሁ! 📩"
-    };
+    // ካርዶቹ ላይ "አትንኩኝ" Button መፍጠር
+    document.querySelectorAll('.card').forEach(card => {
+        const btn = document.createElement('button');
+        btn.innerHTML = "Don't Touch 🚫";
+        btn.className = "dont-touch-btn";
+        btn.onclick = (e) => {
+            e.stopPropagation();
+            const randomMsg = messages[Math.floor(Math.random() * messages.length)];
+            showAlert(randomMsg);
+        };
+        card.appendChild(btn);
+    });
 
-    // ፎቶው ላይ ሽክርክሪት + Alert
+    // 4. Hero Photo Interaction
     const heroImg = document.querySelector('.hero-img');
     if (heroImg) {
         heroImg.onclick = () => {
             heroImg.classList.add('spin-active');
-            showAlert(photoAlerts[Math.floor(Math.random() * photoAlerts.length)]);
+            showAlert("አይዞህ! 360 ዲግሪ መዞር እችላለሁ! 🌀");
             setTimeout(() => heroImg.classList.remove('spin-active'), 1000);
         };
     }
 
-    // ካርዶቹ ላይ Alert (Input ወይም Button ላይ ሲሆን እንዳይሰራ ተደርጓል)
-    document.querySelectorAll('.card').forEach(card => {
-        card.onclick = (e) => {
-            // የተነካው ነገር ጽሁፍ መጻፊያ ወይም አዝራር ከሆነ Alert አታሳይ
-            const forbiddenTags = ['INPUT', 'TEXTAREA', 'BUTTON', 'A', 'I'];
-            if (forbiddenTags.includes(e.target.tagName)) {
-                return;
-            }
-
-            const msg = cardAlerts[card.id] || "ሀብቴ ተስፋው - IT Professional";
-            showAlert(msg);
-        };
-    });
-
-    // 4. Typewriter
+    // 5. Typewriter Effect
     const tw = document.querySelector('.typewriter');
     const roles = ["IT Professional", "Software Developer", "Flutter Expert"];
     let r = 0, c = 0, del = false;

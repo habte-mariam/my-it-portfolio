@@ -23,6 +23,7 @@ body {
     font-family: 'Inter', sans-serif;
     line-height: 1.6;
     overflow-x: hidden;
+    width: 100%;
 }
 
 #particleCanvas {
@@ -328,7 +329,7 @@ textarea:focus {
     background: #22c55e;
 }
 
-/* --- Responsive --- */
+/* --- Responsive & Mobile Fixes --- */
 @media (max-width: 768px) {
     .nav-links {
         display: none;
@@ -339,33 +340,34 @@ textarea:focus {
     }
 }
 
-/* --- Mobile Fixes by Gemini --- */
 @media (max-width: 480px) {
 
-    /* 1. ካርዶቹ ስልክ ላይ እንዳይቆረጡ grid ማስተካከያ */
+    /* ካርዶቹ ስልክ ላይ እንዳይቆረጡ grid ማስተካከያ */
     .services-grid,
     .project-grid {
         grid-template-columns: 1fr;
-        /* ስልክ ላይ አንድ ረድፍ ብቻ እንዲሆኑ */
-        gap: 15px;
+        gap: 20px;
         padding: 0 10px;
-        /* ከዳር እና ከዳር ትንሽ ክፍተት እንዲኖር */
     }
 
-    /* 2. የካርዶቹ padding ማስተካከል */
+    /* የካርዶቹ padding ማስተካከል */
     .dynamic-card {
         padding: 25px 15px;
     }
 
-    /* 3. Container-ው ስልክ ላይ እንዳይጣበቅ */
+    /* Container-ው ስልክ ላይ እንዳይጣበቅ */
     .container {
-        padding: 0 15px 60px;
+        padding: 0 10px 60px;
     }
 
-    /* 4. በስልክ ሰዓት ምስሉ ትንሽ እንዲያንስ */
+    /* በስልክ ሰዓት ምስሉ ትንሽ እንዲያንስ */
     .image-wrapper {
         width: 220px;
         height: 280px;
+    }
+
+    .hero {
+        padding: 40px 15px;
     }
 }
 
@@ -385,4 +387,77 @@ footer {
 .footer-content {
     text-align: center;
     width: 100%;
+}
+
+/* Kelvin Effect Alert Box */
+.custom-alert {
+    position: fixed;
+    inset: 0;
+    background: rgba(7, 11, 20, 0.95);
+    backdrop-filter: blur(15px);
+    display: none;
+    justify-content: center;
+    align-items: center;
+    z-index: 10000;
+    opacity: 0;
+    transition: 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+.custom-alert.show {
+    opacity: 1;
+}
+
+.alert-content {
+    background: #1e293b;
+    border: 2px solid var(--accent);
+    padding: 30px;
+    border-radius: 25px;
+    text-align: center;
+    box-shadow: 0 0 50px var(--glow);
+    transform: scale(0.5);
+    /* Kelvin Start */
+    transition: 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+.custom-alert.show .alert-content {
+    transform: scale(1);
+    /* Kelvin Pop */
+}
+
+/* Don't Touch Me Button */
+.dont-touch-btn {
+    position: absolute;
+    bottom: 10px;
+    right: 10px;
+    background: rgba(239, 68, 68, 0.2);
+    border: 1px solid #ef4444;
+    color: #ef4444;
+    padding: 5px 12px;
+    border-radius: 20px;
+    font-size: 0.7rem;
+    cursor: pointer;
+    transition: 0.3s;
+    z-index: 10;
+}
+
+.dont-touch-btn:hover {
+    background: #ef4444;
+    color: white;
+    transform: translateY(-3px);
+}
+
+.alert-content {
+    background: #1e293b;
+    border: 2px solid var(--accent);
+    padding: 30px;
+    border-radius: 25px;
+    transform: scale(0.2);
+    /* ከመሃል በጣም ትንሽ ሆኖ ይጀምራል */
+    transition: 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    /* Kelvin Bounce */
+}
+
+.custom-alert.show .alert-content {
+    transform: scale(1);
+    /* ቶሎ ብሎ ይተለቃል */
 }
