@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <title>Habtie's Admin Dashboard</title>
+    <style>
+        body {
+            background: #0f172a;
+            color: white;
+            font-family: sans-serif;
+            padding: 20px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+
+        th,
+        td {
+            border: 1px solid #1e293b;
+            padding: 12px;
+            text-align: left;
+        }
+
+        th {
+            background: #1e293b;
+            color: #38bdf8;
+        }
+
+        tr:nth-child(even) {
+            background: #1e293b;
+        }
+
+        .stat {
+            font-size: 24px;
+            color: #38bdf8;
+            margin-bottom: 20px;
+        }
+    </style>
+</head>
+
+<body>
+    <h1>Habtie's Portfolio Analytics</h1>
+    <div class="stat">Total Unique Visits: {{ count }}</div>
+
+    <table>
+        <tr>
+            <th>Date & Time</th>
+            <th>Location</th>
+            <th>IP Address</th>
+        </tr>
+        {% for visit in visits %}
+        <tr>
+            <td>{{ visit.created_at }}</td>
+            <td>{{ visit.location }}</td>
+            <td>{{ visit.ip }}</td>
+        </tr>
+        {% endfor %}
+    </table>
+</body>
+
+</html>
