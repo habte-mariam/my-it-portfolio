@@ -45,19 +45,26 @@ def get_user_location():
 @app.route('/')
 def home():
     location, ip = get_user_location()
-    data = {"experiences": [], "projects": [], "education": [],
+    data = {"experiences": [], "projects": [], "education_certs": [],
             "services": [], "stats": {}, "about": {}}
+
     if supabase:
         try:
+            # 1. ቪዚተር መመዝገብ
             supabase.table("visits").insert(
                 {"location": location, "ip": ip}).execute()
+
+            # 2. ሁሉንም ዳታዎች መሳብ
             data["experiences"] = supabase.table("experience").select(
                 "*").order("id", desc=True).execute().data
             data["projects"] = supabase.table("projects").select(
                 "*").order("id", desc=True).execute().data
-            data["education"] = supabase.table("education").select(
+            data["education_certs"] = supabase.table("education").select(
                 "*").order("id", desc=True).execute().data
+            data["services"] = supabase.table(
+                "services").select("*").execute().data
 
+            # Stats & About (ID 1 የሆኑትን ብቻ)
             stats_res = supabase.table("stats").select(
                 "*").eq("id", 1).execute()
             if stats_res.data:
@@ -67,8 +74,10 @@ def home():
                 "*").eq("id", 1).execute()
             if about_res.data:
                 data["about"] = about_res.data[0]
+
         except Exception as e:
             print(f"DB Error: {e}")
+
     return render_template('index.html', **data)
 
 # --- Admin Dashboard ---
@@ -78,6 +87,7 @@ def home():
 def admin_dashboard():
     if not supabase:
         return "Supabase Connection Missing!"
+
     visits = supabase.table("visits").select(
         "*").order("created_at", desc=True).limit(50).execute().data
     exps = supabase.table("experience").select(
@@ -86,15 +96,25 @@ def admin_dashboard():
         "*").order("id", desc=True).execute().data
     edu = supabase.table("education").select(
         "*").order("id", desc=True).execute().data
+    servs = supabase.table("services").select("*").execute().data
     stats = supabase.table("stats").select("*").eq("id", 1).execute().data
     about = supabase.table("about_me").select("*").eq("id", 1).execute().data
-    count = len(supabase.table("visits").select("id").execute().data)
 
-    return render_template('admin.html', visits=visits, experiences=exps, projects=projs,
-                           education=edu, current_stats=stats[0] if stats else None,
-                           about=about[0] if about else None, count=count)
+    # ቪዚተር ካውንት
+    count_res = supabase.table("visits").select("id", count="exact").execute()
+    count = count_res.count if count_res.count is not None else 0
 
-# --- 1. Update Stats & About (ተስተካክሏል ✅) ---
+    return render_template('admin.html',
+                           visits=visits,
+                           experiences=exps,
+                           projects=projs,
+                           education=edu,
+                           services=servs,
+                           current_stats=stats[0] if stats else None,
+                           about=about[0] if about else None,
+                           count=count)
+
+# --- Update & Action Routes ---
 
 
 @app.route('/admin/update_stats', methods=['POST'])
@@ -115,8 +135,6 @@ def update_about():
     flash("Bio Updated!", "success")
     return redirect(url_for('admin_dashboard'))
 
-# --- 2. Add Entry (ፎቶን ጨምሮ) ---
-
 
 @app.route('/admin/add_<table_name>', methods=['POST'])
 def add_entry(table_name):
@@ -125,8 +143,6 @@ def add_entry(table_name):
     flash(f"{table_name} added!", "success")
     return redirect(url_for('admin_dashboard'))
 
-# --- 3. Delete Entry ---
-
 
 @app.route('/admin/delete/<table_name>/<int:id>')
 def delete_entry(table_name, id):
@@ -134,26 +150,33 @@ def delete_entry(table_name, id):
     flash("Deleted!", "success")
     return redirect(url_for('admin_dashboard'))
 
-# --- 4. Send Message ---
-
 
 @app.route('/send_message', methods=['POST'])
 def send_message():
-    data = {"name": request.form.get('name'), "email": request.form.get('email'),
-            "message": request.form.get('message'), "location": get_user_location()[0]}
+    data = {
+        "name": request.form.get('name'),
+        "email": request.form.get('email'),
+        "message": request.form.get('message'),
+        "location": get_user_location()[0]
+    }
+
     if supabase:
-        supabase.table("messages").insert(data).execute()
-    try:
-        msg = Message(subject=f"New Message from {data['name']}",
-                      sender=app.config['MAIL_USERNAME'], recipients=[
-                          app.config['MAIL_USERNAME']],
-                      body=f"From: {data['name']} ({data['email']})\n\n{data['message']}")
-        mail.send(msg)
-    except:
-        pass
-    flash("Message Sent!", "success")
+        try:
+            supabase.table("messages").insert(data).execute()
+            msg = Message(subject=f"New Message from {data['name']}",
+                          sender=app.config['MAIL_USERNAME'],
+                          recipients=[app.config['MAIL_USERNAME']],
+                          body=f"From: {data['name']} ({data['email']})\nLocation: {data['location']}\n\n{data['message']}")
+            mail.send(msg)
+            flash("መልዕክትዎ በስኬት ተልኳል!", "success")
+        except Exception as e:
+            print(f"Send Error: {e}")
+            flash("መልዕክት ለመላክ አልተቻለም። እባክዎ በቴሌግራም ያግኙኝ።", "error")
+
     return redirect(url_for('home'))
 
 
 if __name__ == '__main__':
-    app.run(host='0.0.0.0', port=5000, debug=True)
+    # Render ላይ ለመስራት host='0.0.0.0' የግድ ያስፈልጋል
+    app.run(host='0.0.0.0', port=int(
+        os.environ.get("PORT", 5000)), debug=False)

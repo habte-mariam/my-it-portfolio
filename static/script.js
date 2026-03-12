@@ -1,7 +1,7 @@
-/* Habtie Tesfaw - Modern Custom Alerts, Background & Auto-Logic 2026 */
+/* Habtie Tesfaw - Modern Custom Alerts, Background & Security Logic 2026 */
 document.addEventListener('DOMContentLoaded', () => {
 
-    // 1. Tech Background (Animated Circles) - Reduced CPU usage
+    // --- 1. Tech Background (Animated Circles) ---
     const canvas = document.getElementById('particleCanvas');
     if (canvas) {
         const ctx = canvas.getContext('2d');
@@ -19,7 +19,7 @@ document.addEventListener('DOMContentLoaded', () => {
         let angle = 0;
         function draw() {
             ctx.clearRect(0, 0, width, height);
-            angle += 0.0015; // Slightly slower for smoother feel
+            angle += 0.0015;
             for (let i = 0; i < 3; i++) {
                 ctx.beginPath();
                 ctx.arc(centerX, centerY, (150 + i * 100), angle * (i + 1), angle * (i + 1) + Math.PI * 1.5);
@@ -32,26 +32,61 @@ document.addEventListener('DOMContentLoaded', () => {
         draw();
     }
 
-    // 2. Custom Alert Logic
+    // --- 2. Custom Alert Logic (Global functions) ---
     const alertBox = document.getElementById('customAlert');
     const alertMsg = document.getElementById('alertMessage');
+    const alertProgress = document.getElementById('alertProgress');
+    let alertTimer;
 
-    window.showAlert = (msg) => {
-        if (!alertBox || !alertMsg) return;
+    window.showAlert = (msg, isError = false) => {
+        if (!alertBox || !alertMsg || !alertProgress) return;
+
+        clearTimeout(alertTimer);
+
+        // Progress bar reset
+        alertProgress.style.transition = 'none';
+        alertProgress.style.width = '100%';
+
         alertMsg.textContent = msg;
+        alertMsg.style.color = isError ? "#ef4444" : "#38bdf8";
+
         alertBox.style.display = 'flex';
+
         setTimeout(() => {
             alertBox.classList.add('show');
-        }, 10);
+            alertProgress.style.transition = 'width 5s linear';
+            alertProgress.style.width = '0%';
+        }, 50);
+
+        alertTimer = setTimeout(() => {
+            window.closeAlert();
+        }, 5000);
     };
 
     window.closeAlert = () => {
         if (!alertBox) return;
+        clearTimeout(alertTimer);
         alertBox.classList.remove('show');
-        setTimeout(() => { alertBox.style.display = 'none'; }, 400);
+        setTimeout(() => {
+            alertBox.style.display = 'none';
+        }, 400);
     };
 
-    // 3. Variety Messages (አጭር ተደርገው የተስተካከሉ)
+    // --- 3. Security Logic: Anti-Phishing ---
+    const contactForm = document.getElementById('contact-form');
+    if (contactForm) {
+        contactForm.addEventListener('submit', (e) => {
+            const messageInput = contactForm.querySelector('textarea');
+            const messageValue = messageInput ? messageInput.value.toLowerCase() : "";
+            const forbiddenPatterns = ['http://', 'https://', '.exe', '.zip', '.sh', '.bat', 'password', 'login'];
+
+            if (forbiddenPatterns.some(pattern => messageValue.includes(pattern))) {
+                e.preventDefault();
+                window.showAlert("ደህንነት፡ እባክህ ሊንክ ወይም ፋይሎችን አትላክ! 🛡️", true);
+            }
+        });
+    }
+    // 4. Variety Messages (አዝናኝ መልዕክቶች)
     const messages = [
         "አትንኩኝ አልኩ እኮ! 😠", "ኧረ ተው ስራ ላይ ነኝ! 👨‍💻", "አሁንም? እስኪ ሌላ ቦታ ንካ! 😂",
         "ይህ ካርድ Glassmorphism ይባላል! ✨", "Flutter የኔ ምርጥ ጓደኛ ነው! 💙", "Dart ታውቃለህ? 🎯",
@@ -70,86 +105,77 @@ document.addEventListener('DOMContentLoaded', () => {
         "አሁን 50 መልዕክት ሊሞላ ነው! 🎊", "ሀብቴ - IT Professional! ✨", "አሁንም እየነካኸኝ ነው? 😲",
         "በቃ አረፍ በል ትንሽ! 🛋️", "ኮምፒውተርህ ቫይረስ እንዳይዝበት! 🦠", "Hardware ጥገናም እችላለሁ! 🔧",
         "እንኳን በደህና መጣህ ወደ ዌብሳይቴ! 🙏", "መልካም ጊዜ ይሁንልህ! 🌈", "Error 404: ሀብቴ አልተገኘም! (ቀልድ ነው) 😂",
-        "Internet የለም ቢባል ምን ታደርጋለህ? 😱",
-        "WiFi Password ለመለመን አታፍርም አይደል? 📶",
-        "ኮድ መጻፍ ልክ እንደ መኪና መንዳት ነው! 🚗",
-        "ስማርት ስልክህ ካንተ በላይ ስማርት ነው? 📱",
-        "IT ሰው ካልሆንክ ይሄን አትነካካ! ⚠️",
-        "Habtie Tesfaw - Full Stack Developer! ✨",
-        "JavaScript ለምን እንዲህ ከባድ ሆነ? 😫",
-        "Bug ሲገኝ ደስ ይላል፣ Fix ሲሆን ደግሞ ይበልጣል! 🐛",
-        "አፕሊኬሽንህ Crash ካደረገ 'Restart' አድርገው! 🔄",
-        "Windows ወይስ Linux? ምርጫው ያንተ ነው! 🐧",
-        "MacBook ይኖርህ ይሆን? 💻",
-        "AI ስራችንን ይወስድብናል? አይመስለኝም! 🤖",
-        "ትላንት በህልሜ ኮድ ስጽፍ አደርኩ! 💤",
-        "የኔ ምርጥ ቋንቋ Dart ነው! 🎯",
-        "GitHub ላይ ኮከብ ስጠኝ! ⭐",
-        "IT Support ማለት የሰዎችን ህይወት ማቅለል ነው! 🤝",
-        "የኔ ዌብሳይት ፈጣን ነው አይደል? ⚡",
-        "Data Science መማር ትፈልጋለህ? 📊",
-        "Cyber Security በጣም ወሳኝ ነው! 🛡️",
-        "Habtie Tesfaw - IT Professional since 2024! 🎓",
-        "አሁን መቶ ሊሞላ ነው፣ አትንካኝ በቃ! 🛑",
-        "ይህ መልዕክት ለተጠቃሚው ክብር የተጻፈ ነው! 🙏",
-        "የኮምፒውተር ሳይንስ ፍቅር ነው! ❤️",
-        "Frontend ዲዛይን ላይ ጎበዝ ነኝ! 🎨",
-        "Backend ሲስተም በ Supabase የተገነባ ነው! 🗄️",
-        "Flask የ Python ምርጥ ስጦታ ነው! 🐍",
-        "Vercel Deployment አሪፍ ነው! 🚀",
-        "ዛሬ ምን አዲስ ነገር ተማርክ? 🧠",
-        "IT Professional መሆን ታላቅ ኩራት ነው! 🏅",
-        "ለማንኛውም ሲስተም እኔን ጥራኝ! 📞",
-        "የ procurement system በ PHP ሰርቼ አውቃለሁ! 🐘",
-        "Flutter ስትጠቀም ደስ ይላል! 💙",
-        "ስራህን በቴክኖሎጂ ቀይረው! 🔄",
-        "ወደ ፊት ብዙ ስራዎች እሰራለሁ! 🔮",
-        "Habtie - ሰራተኛ እና ታታሪ! 💪",
-        "አትንኩኝ ያልኩት ለጨዋታ ነው! 😉",
-        "የቴክኖሎጂ አለም ሰፊ ነው! 🌌",
-        "አዳዲስ ቋንቋዎችን መማር አቁመህ ታውቃለህ? 📚",
-        "ኮድ መጻፍ ማለት ችግር መፍታት ነው! 🧩",
-        "ሲስተምህ ከዘገየ መፍትሄው እኔ ጋር ነው! ⏱️",
-        "የዌብሳይትህ ደህንነት ተጠብቋል? 🔒",
-        "Cloud Computing የወደፊት ጉዟችን ነው! ☁️",
-        "Habtie - የ IT አማካሪዎ! 💼",
-        "በቴክኖሎጂ ዓለም የሁልጊዜ ተማሪ ነኝ! 🎓",
-        "IT የህይወታችን አካል ሆኗል! 🌐",
-        "መልካም እድል ለሁላችንም! 🍀",
-        "የኔ አላማ ሰዎችን መርዳት ነው! 🤝",
-        "አሁን 100 ሆነ! በቃ አረፍ በል! 🎉",
+        "Internet የለም ቢባል ምን ታደርጋለህ? 😱", "WiFi Password ለመለመን አታፍርም አይደል? 📶",
+        "ኮድ መጻፍ ልክ እንደ መኪና መንዳት ነው! 🚗", "ስማርት ስልክህ ካንተ በላይ ስማርት ነው? 📱",
+        "IT ሰው ካልሆንክ ይሄን አትነካካ! ⚠️", "Habtie Tesfaw - Full Stack Developer! ✨",
+        "JavaScript ለምን እንዲህ ከባድ ሆነ? 😫", "Bug ሲገኝ ደስ ይላል፣ Fix ሲሆን ደግሞ ይበልጣል! 🐛",
+        "አፕሊኬሽንህ Crash ካደረገ 'Restart' አድርገው! 🔄", "Windows ወይስ Linux? ምርጫው ያንተ ነው! 🐧",
+        "MacBook ይኖርህ ይሆን? 💻", "AI ስራችንን ይወስድብናል? አይመስለኝም! 🤖",
+        "ትላንት በህልሜ ኮድ ስጽፍ አደርኩ! 💤", "የኔ ምርጥ ቋንቋ Dart ነው! 🎯",
+        "GitHub ላይ ኮከብ ስጠኝ! ⭐", "IT Support ማለት የሰዎችን ህይወት ማቅለል ነው! 🤝",
+        "የኔ ዌብሳይት ፈጣን ነው አይደል? ⚡", "Data Science መማር ትፈልጋለህ? 📊",
+        "Cyber Security በጣም ወሳኝ ነው! 🛡️", "Habtie Tesfaw - IT Professional since 2024! 🎓",
+        "አሁን መቶ ሊሞላ ነው፣ አትንካኝ በቃ! 🛑", "ይህ መልዕክት ለተጠቃሚው ክብር የተጻፈ ነው! 🙏",
+        "የኮምፒውተር ሳይንስ ፍቅር ነው! ❤️", "Frontend ዲዛይን ላይ ጎበዝ ነኝ! 🎨",
+        "Backend ሲስተም በ Supabase የተገነባ ነው! 🗄️", "Flask የ Python ምርጥ ስጦታ ነው! 🐍",
+        "Vercel Deployment አሪፍ ነው! 🚀", "ዛሬ ምን አዲስ ነገር ተማርክ? 🧠",
+        "IT Professional መሆን ታላቅ ኩራት ነው! 🏅", "ለማንኛውም ሲስተም እኔን ጥራኝ! 📞",
+        "የ procurement system በ PHP ሰርቼ አውቃለሁ! 🐘", "Flutter ስትጠቀም ደስ ይላል! 💙",
+        "ስራህን በቴክኖሎጂ ቀይረው! 🔄", "ወደ ፊት ብዙ ስራዎች እሰራለሁ! 🔮",
+        "Habtie - ሰራተኛ እና ታታሪ! 💪", "አትንኩኝ ያልኩት ለጨዋታ ነው! 😉",
+        "የቴክኖሎጂ ዓለም ሰፊ ነው! 🌌", "አዳዲስ ቋንቋዎችን መማር አቁመህ ታውቃለህ? 📚",
+        "ኮድ መጻፍ ማለት ችግር መፍታት ነው! 🧩", "ሲስተምህ ከዘገየ መፍትሄው እኔ ጋር ነው! ⏱️",
+        "የዌብሳይትህ ደህንነት ተጠብቋል? 🔒", "Cloud Computing የወደፊት ጉዟችን ነው! ☁️",
+        "Habtie - የ IT አማካሪዎ! 💼", "በቴክኖሎጂ ዓለም የሁልጊዜ ተማሪ ነኝ! 🎓",
+        "IT የህይወታችን አካል ሆኗል! 🌐", "መልካም እድል ለሁላችንም! 🍀",
+        "የኔ አላማ ሰዎችን መርዳት ነው! 🤝", "አሁን 100 ሆነ! በቃ አረፍ በል! 🎉",
         "Habtie - Gambella, Ethiopia! 🇪🇹"
     ];
 
-    // 4. "Don't Touch" Button Injection (ለአዳዲስ ካርዶችም ጭምር)
+
+    // 5. "Don't Touch" Button Injection (በካርዱ ላይ መልዕክት የሚያሳይ)
     const injectButtons = () => {
-        document.querySelectorAll('.card').forEach(card => {
+        document.querySelectorAll('.card, .dynamic-card').forEach(card => {
             if (!card.querySelector('.dont-touch-btn')) {
                 const btn = document.createElement('button');
                 btn.innerHTML = "Don't Touch 🚫";
                 btn.className = "dont-touch-btn";
+
+                // መልዕክት የሚቀመጥበት ቦታ (Overlay) በካርዱ ላይ እንፈጥራለን
+                const msgOverlay = document.createElement('div');
+                msgOverlay.className = "card-msg-overlay";
+                card.style.position = "relative"; // ካርዱ የ Overlay-ው መነሻ እንዲሆን
+                card.appendChild(msgOverlay);
+
                 btn.onclick = (e) => {
                     e.stopPropagation();
                     const randomMsg = messages[Math.floor(Math.random() * messages.length)];
-                    showAlert(randomMsg);
+
+                    // መልዕክቱን ማሳየት
+                    msgOverlay.textContent = randomMsg;
+                    msgOverlay.classList.add('show-msg');
+
+                    // ከ 3 ሰከንድ በኋላ መልዕክቱን ማጥፋት
+                    setTimeout(() => {
+                        msgOverlay.classList.remove('show-msg');
+                    }, 3000);
                 };
                 card.appendChild(btn);
             }
         });
     };
     injectButtons();
-
-    // 5. Hero Photo Spin
+    // --- 6. Hero Photo Spin ---
     const heroImg = document.querySelector('.hero-img');
     if (heroImg) {
         heroImg.onclick = () => {
             heroImg.classList.add('spin-active');
-            showAlert("አይዞህ! 360 ዲግሪ መዞር እችላለሁ! 🌀");
+            window.showAlert("አይዞህ! 360 ዲግሪ መዞር እችላለሁ! 🌀");
             setTimeout(() => heroImg.classList.remove('spin-active'), 1000);
         };
     }
 
-    // 6. Typewriter Effect
+    // --- 7. Typewriter Effect ---
     const tw = document.querySelector('.typewriter');
     const roles = ["IT Professional", "Software Developer", "Flutter Expert", "Tech Blogger"];
     let r = 0, c = 0, del = false;
@@ -172,13 +198,8 @@ document.addEventListener('DOMContentLoaded', () => {
     }
     type();
 
-    // 7. Smooth Scroll for Nav Links
-    document.querySelectorAll('a[href^="#"]').forEach(anchor => {
-        anchor.addEventListener('click', function (e) {
-            e.preventDefault();
-            document.querySelector(this.getAttribute('href')).scrollIntoView({
-                behavior: 'smooth'
-            });
-        });
-    });
+    // --- 8. Auto-Greeting ---
+    const hour = new Date().getHours();
+    let greeting = hour < 12 ? "መልካም ጠዋት!" : hour < 18 ? "መልካም ከሰዓት!" : "መልካም ምሽት!";
+    console.log(`${greeting} ወደ ሀብቴ ፖርትፎሊዮ እንኳን መጡ!`);
 });
