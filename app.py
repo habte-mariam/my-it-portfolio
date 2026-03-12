@@ -1,3 +1,5 @@
+from itertools import count
+
 from flask import Flask, render_template, request, redirect, url_for, flash
 import os
 import requests
@@ -52,27 +54,37 @@ def home():
 
     if supabase:
         try:
+            # 1. ጉብኝቱን መመዝገብ
             supabase.table("visits").insert(
                 {"location": location, "ip": ip}).execute()
 
+            # 2. ዳታዎችን መሳብ
             data["experiences"] = supabase.table("experience").select(
-                "*").order("id", desc=True).execute().data
+                "*").order("id", desc=True).execute().data or []
             data["projects"] = supabase.table("projects").select(
-                "*").order("id", desc=True).execute().data
+                "*").order("id", desc=True).execute().data or []
             data["education"] = supabase.table("education").select(
-                "*").order("id", desc=True).execute().data
+                "*").order("id", desc=True).execute().data or []
             data["education_certs"] = supabase.table("education_certs").select(
-                "*").order("id", desc=True).execute().data
+                "*").order("id", desc=True).execute().data or []
             data["services"] = supabase.table(
-                "services").select("*").execute().data
+                "services").select("*").execute().data or []
             data["tech_bites"] = supabase.table(
-                "tech_bites").select("*").execute().data
+                "tech_bites").select("*").execute().data or []
 
-            stats_res = supabase.table("stats").select(
-                "*").eq("id", 1).execute()
-            if stats_res.data:
-                data["stats"] = stats_res.data[0]
+            # 3. አውቶማቲክ ስታቲስቲክስ (Automatic Stats)
+            # በእጅ ከሚገባው ይልቅ የሰንጠረዦቹን ብዛት በመቁጠር ቁጥሩን እዚህ ጋር እናዘጋጃለን
+            import datetime
+            start_year = 2023  # ስራ የጀመርክበትን አመት እዚህ ጋር አስተካክል
+            auto_exp = datetime.datetime.now().year - start_year
 
+            data["stats"] = {
+                "exp_years": f"{auto_exp}+",
+                "projects_count": f"{len(data['projects'])}+",
+                "certs_count": f"{len(data['education_certs'])}+"
+            }
+
+            # 4. About Me መረጃ
             about_res = supabase.table("about_me").select(
                 "*").eq("id", 1).execute()
             if about_res.data:
@@ -82,7 +94,6 @@ def home():
             print(f"DB Error: {e}")
 
     return render_template('index.html', **data)
-
 # --- Admin Dashboard ---
 
 
@@ -91,8 +102,14 @@ def admin_dashboard():
     if not supabase:
         return "Supabase Connection Missing!"
 
-    visits = supabase.table("visits").select(
-        "*").order("created_at", desc=True).limit(50).execute().data
+    # 1. ሁሉንም ዳታዎች ሰብስብ
+    visits_res = supabase.table("visits").select(
+        "*").order("created_at", desc=True).execute()
+    visits = visits_res.data if visits_res.data else []
+
+    # የቪዚተሮቹን ብዛት እዚህ ጋር አስላ (ይህ ነው ለ 'count' የሚላከው)
+    visit_count = len(visits)
+
     exps = supabase.table("experience").select(
         "*").order("id", desc=True).execute().data
     projs = supabase.table("projects").select(
@@ -103,17 +120,23 @@ def admin_dashboard():
         "*").order("id", desc=True).execute().data
     servs = supabase.table("services").select("*").execute().data
     stats = supabase.table("stats").select("*").eq("id", 1).execute().data
-    about = supabase.table("about_me").select("*").eq("id", 1).execute().data
     bites = supabase.table("tech_bites").select("*").execute().data
 
-    count_res = supabase.table("visits").select("id", count="exact").execute()
-    count = count_res.count if count_res.count is not None else 0
+    about_res = supabase.table("about_me").select("*").eq("id", 1).execute()
+    about_data = about_res.data[0] if about_res.data else None
 
-    return render_template('admin.html', visits=visits, experiences=exps, projects=projs,
-                           education=edu, certs=certs, services=servs, tech_bites=bites,
+    # 2. ለ template መረጃውን ላክ
+    return render_template('admin.html',
+                           visits=visits,
+                           experiences=exps,
+                           projects=projs,
+                           education=edu,
+                           certs=certs,
+                           services=servs,
+                           tech_bites=bites,
                            current_stats=stats[0] if stats else None,
-                           about=about[0] if about else None, count=count)
-
+                           about=about_data,
+                           count=visit_count)  # አሁን ቁጥሩ በትክክል ይሄዳል
 # --- 1. Update Stats & About (Upsert ተጨምሯል ✅) ---
 
 
@@ -147,22 +170,54 @@ def update_about():
 @app.route('/admin/add_<table_name>', methods=['POST'])
 def add_entry(table_name):
     data = request.form.to_dict()
-    # ትክክለኛውን ሰንጠረዥ ለመምረጥ (ለምሳሌ education vs education_certs)
     target_table = table_name
-    if table_name == "education" and request.form.get('type') == "Certificate":
+
+    # የሰንጠረዥ ስም ማስተካከያ
+    if table_name == "tech_bite":
+        target_table = "tech_bites"
+    elif table_name == "education" and request.form.get('type') == "Certificate":
         target_table = "education_certs"
 
-    supabase.table(target_table).insert(data).execute()
-    flash(f"New {target_table} added!", "success")
-    return redirect(url_for('admin_dashboard'))
+    try:
+        # ዳታውን ማስገባት
+        supabase.table(target_table).insert(data).execute()
+        flash(f"New {target_table} added!", "success")
+    except Exception as e:
+        # ስህተት ቢኖር ሰርቨሩ እንዳይቆም
+        print(f"Error adding to {target_table}: {e}")
+        flash(f"Error: {e}", "danger")
 
-# --- 3. Delete Entry ---
+    return redirect(url_for('admin_dashboard'))
 
 
 @app.route('/admin/delete/<table_name>/<int:id>')
 def delete_entry(table_name, id):
     supabase.table(table_name).delete().eq("id", id).execute()
     flash(f"Deleted from {table_name}!", "success")
+    return redirect(url_for('admin_dashboard'))
+# --- Edit Entry (መረጃውን ለማውጣት) ---
+
+
+@app.route('/admin/edit/<table_name>/<int:id>')
+def edit_entry(table_name, id):
+    item = supabase.table(table_name).select(
+        "*").eq("id", id).single().execute().data
+    return render_template('edit.html', item=item, table_name=table_name)
+
+# --- Save Changes (የተስተካከለውን ለመቀየር) ---
+
+
+@app.route('/admin/save/<table_name>/<int:id>', methods=['POST'])
+def save_entry(table_name, id):
+    data = request.form.to_dict()
+    try:
+        # መረጃውን ማደስ
+        supabase.table(table_name).update(data).eq("id", id).execute()
+        flash(f"{table_name} updated successfully!", "success")
+    except Exception as e:
+        print(f"Error saving to {table_name}: {e}")
+        flash(f"Update failed: {e}", "danger")
+
     return redirect(url_for('admin_dashboard'))
 
 # --- 4. Send Message ---

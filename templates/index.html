@@ -68,20 +68,42 @@
             </div>
         </div>
 
+
+        <section id="tech-bites" class="section">
+            <div class="container">
+                <h2 class="section-title">💡 Tech Bites</h2>
+                <div class="bites-grid">
+                    {% for bite in tech_bites %}
+                    <div class="bite-card">
+                        <div class="bite-tag">{{ bite.category }}</div>
+                        <h3>{{ bite.title }}</h3>
+                        <p>{{ bite.content }}</p>
+                        <div class="bite-footer">
+                            <span>📅 {{ bite.created_at[:10] }}</span>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </section>
+
+
         <section class="card dynamic-card" id="about">
             <div class="card-content">
                 <h2><i class="fas fa-user-tie"></i> About Me</h2>
 
-                <div class="about-container {% if about.image_url %}has-photo{% endif %}">
-
-                    {% if about.image_url %}
+                <div class="about-container has-photo">
                     <div class="about-photo-wrapper">
                         <div class="rotating-ring"></div>
                         <div class="about-photo">
+                            {% if about and about.image_url %}
                             <img src="{{ about.image_url }}" alt="Habtie" id="tilt-photo">
+                            {% else %}
+                            <img src="{{ url_for('static', filename='me.jpg') }}?v=1" alt="Habtie" id="tilt-photo"
+                                style="display: block !important; visibility: visible !important; min-height: 200px; min-width: 200px; object-fit: cover;">
+                            {% endif %}
                         </div>
                     </div>
-                    {% endif %}
 
                     <div class="about-text">
                         <p class="about-text">
@@ -243,7 +265,9 @@
         <p class="location"><i class="fas fa-map-marker-alt"></i> Gambela, Ethiopia 🇪🇹</p>
     </footer>
 
-    <script src="{{ url_for('static', filename='script.js') }}">
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
+
+    <script>
         const photoWrapper = document.querySelector('.about-photo-wrapper');
         const photoImg = document.getElementById('tilt-photo');
 
@@ -256,7 +280,6 @@
                 const centerX = rect.width / 2;
                 const centerY = rect.height / 2;
 
-                // የዘመሙን መጠን መወሰኛ (15 ዲግሪ)
                 const rotateX = ((y - centerY) / centerY) * -15;
                 const rotateY = ((x - centerX) / centerX) * 15;
 

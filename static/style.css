@@ -116,51 +116,8 @@ nav {
     transform: rotateY(360deg) scale(1.05);
 }
 
-/* --- About Container Setup --- */
-.about-container {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 40px;
-    /* ክፍተቱን ትንሽ ሰፋ አድርጌዋለሁ */
-    max-width: 1000px;
-    margin: 0 auto;
-    text-align: center;
-}
-
-/* ምስል ካለ ጎን ለጎን እንዲሆኑ */
-.about-container.has-photo {
-    flex-direction: row;
-    text-align: left;
-    align-items: center;
-}
-
-
-
-/* የሚሽከረከረው ቀለበት */
-.rotating-ring {
-    position: absolute;
-    width: 100%;
-    height: 100%;
-    border-radius: 50%;
-    border: 3px dashed var(--accent);
-    border-top-color: transparent;
-    animation: rotateRing 6s linear infinite;
-    filter: drop-shadow(0 0 5px var(--accent));
-}
-
-@keyframes rotateRing {
-    from {
-        transform: rotate(0deg);
-    }
-
-    to {
-        transform: rotate(360deg);
-    }
-}
-
 /* =========================================
-   ABOUT SECTION - FULL STYLING
+   ABOUT SECTION - MODERN SQUIRCLE DESIGN
    ========================================= */
 
 /* --- About Container Setup --- */
@@ -168,13 +125,14 @@ nav {
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 40px;
+    gap: 50px;
+    /* ክፍተቱን ትንሽ ሰፋ አድርጌዋለሁ */
     max-width: 1000px;
     margin: 0 auto;
     text-align: center;
 }
 
-/* ምስል ካለ ጎን ለጎን እንዲሆኑ (Desktop) */
+/* ምስል ሲኖር ጎን ለጎን (Desktop) */
 .about-container.has-photo {
     flex-direction: row;
     text-align: left;
@@ -190,36 +148,56 @@ nav {
     justify-content: center;
     align-items: center;
     perspective: 1000px;
-    /* ለ 3D Tilt እይታ ወሳኝ ነው */
     flex-shrink: 0;
     overflow: visible !important;
 }
 
-/* የሚሽከረከረው ቀለበት */
+/* የሚሽከረከረው ፍሬም (አራት ማዕዘን ከከርቭ ጋር) */
 .rotating-ring {
     position: absolute;
     width: 100%;
     height: 100%;
-    border-radius: 50%;
-    border: 3px dashed var(--accent);
+    border-radius: 30px;
+    /* ከምስሉ ከርቭ ጋር የሚሄድ */
+    border: 3px solid var(--accent);
     border-top-color: transparent;
-    animation: rotateRing 6s linear infinite;
-    filter: drop-shadow(0 0 5px var(--accent));
+    border-bottom-color: transparent;
+    animation: rotateFrame 8s ease-in-out infinite;
+    filter: drop-shadow(0 0 8px var(--accent));
     pointer-events: none;
-    /* ማውዝ እንዳያግድ */
+    z-index: 1;
 }
 
-@keyframes rotateRing {
-    from {
-        transform: rotate(0deg);
+/* የውጭኛው ተንቀሳቃሽ መስመር (Dashed Frame) */
+.rotating-ring::after {
+    content: '';
+    position: absolute;
+    top: -8px;
+    left: -8px;
+    right: -8px;
+    bottom: -8px;
+    border: 2px dashed rgba(56, 189, 248, 0.4);
+    border-radius: 35px;
+    animation: rotateFrame 12s linear infinite reverse;
+    /* ወደ ተቃራኒ ይሽከረከራል */
+}
+
+@keyframes rotateFrame {
+    0% {
+        transform: rotate(0deg) scale(1);
     }
 
-    to {
-        transform: rotate(360deg);
+    50% {
+        transform: rotate(180deg) scale(1.08);
+    }
+
+    /* መሃል ላይ ገፋ ይላል */
+    100% {
+        transform: rotate(360deg) scale(1);
     }
 }
 
-/* ምስሉን የያዘው መለስተኛ ክፍል */
+/* --- Photo Container --- */
 .about-photo {
     position: relative;
     z-index: 5;
@@ -229,30 +207,39 @@ nav {
     transform-style: preserve-3d;
 }
 
-/* --- Photo Styling (ከ 3D Tilt ጋር የሚሰራ) --- */
+/* --- Photo Styling (Squircle) --- */
 .about-photo img {
     display: block !important;
     width: 240px;
     height: 240px;
-    border-radius: 50%;
+    border-radius: 25px;
     object-fit: cover;
     border: 4px solid rgba(255, 255, 255, 0.1);
     box-shadow: 0 15px 35px rgba(0, 0, 0, 0.4);
-    z-index: 10;
-    transition: transform 0.1s ease-out;
-    /* ለ Tilt ለስላሳ እንቅስቃሴ */
-    background-color: #222;
+    position: relative;
+    /* ተጨምሯል */
+    z-index: 20;
+    /* ከፍ ተደርጓል */
+    transition: all 0.3s ease-out;
+    background-color: transparent;
+    /* ወደ transparent ተቀይሯል */
+}
+
+.about-photo img:hover {
+    transform: translateZ(20px);
+    /* ወደ ፊት ጎልቶ እንዲወጣ */
+    box-shadow: 0 20px 50px rgba(56, 189, 248, 0.3);
 }
 
 /* --- About Text --- */
 .about-text {
-    font-size: 1.1rem;
+    font-size: 1.15rem;
     color: var(--text-muted);
     line-height: 1.8;
     flex: 1;
 }
 
-/* --- Mobile Responsive (768px በታች ላሉ) --- */
+/* --- Mobile Responsive --- */
 @media (max-width: 768px) {
     .about-container.has-photo {
         flex-direction: column;
@@ -260,8 +247,8 @@ nav {
     }
 
     .about-photo-wrapper {
-        width: 220px;
-        height: 220px;
+        width: 230px;
+        height: 230px;
     }
 
     .about-photo img {
@@ -582,37 +569,31 @@ nav {
     }
 }
 
-/* ካርዱ ላይ የሚታየው መልዕክት ስታይል */
 .card-msg-overlay {
     position: absolute;
     top: 0;
     left: 0;
-    width: 100%;
-    height: 100%;
-    background: rgba(15, 23, 42, 0.95);
-    /* የካርዱን ዳራ ይመስላል */
+    right: 0;
+    bottom: 0;
+    background: rgba(15, 23, 42, 0.9);
+    color: var(--accent);
     display: flex;
     justify-content: center;
     align-items: center;
-    text-align: center;
-    padding: 20px;
-    color: #38bdf8;
     font-weight: bold;
-    font-size: 1.1rem;
-    border-radius: inherit;
-    /* የካርዱን ዙሪያ ይከተላል */
+    font-size: 1.2rem;
     opacity: 0;
     pointer-events: none;
-    transition: opacity 0.4s ease, transform 0.4s ease;
-    transform: translateY(10px);
-    z-index: 20;
+    transition: opacity 0.3s ease;
+    z-index: 100;
+    border-radius: inherit;
 }
 
 .card-msg-overlay.show-msg {
     opacity: 1;
-    transform: translateY(0);
-    pointer-events: auto;
 }
+
+
 
 /* --- Fixed & Modern Custom Alert --- */
 .custom-alert {
@@ -904,6 +885,45 @@ nav {
     .floating-cv:hover {
         transform: translateX(-50%) translateY(-5px);
     }
+}
+
+.bites-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 20px;
+    margin-top: 30px;
+}
+
+.bite-card {
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    padding: 25px;
+    border-radius: 15px;
+    transition: 0.3s;
+    position: relative;
+}
+
+.bite-card:hover {
+    transform: translateY(-5px);
+    border-color: var(--accent);
+    /* ካንተ Accent color ጋር ይሄዳል */
+}
+
+.bite-tag {
+    background: var(--accent);
+    color: #000;
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-size: 0.8rem;
+    font-weight: bold;
+    display: inline-block;
+    margin-bottom: 15px;
+}
+
+.bite-footer {
+    margin-top: 15px;
+    font-size: 0.8rem;
+    opacity: 0.6;
 }
 
 /* --- Footer --- */

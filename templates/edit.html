@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <title>Edit {{ table_name }}</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        body {
+            background: #0f172a;
+            color: white;
+            font-family: sans-serif;
+            padding: 40px;
+        }
+
+        .edit-container {
+            max-width: 500px;
+            margin: 0 auto;
+            background: #1e293b;
+            padding: 30px;
+            border-radius: 15px;
+        }
+
+        input,
+        textarea {
+            width: 100%;
+            padding: 10px;
+            margin: 10px 0;
+            background: #0f172a;
+            border: 1px solid #334155;
+            color: white;
+            border-radius: 5px;
+        }
+
+        button {
+            background: #38bdf8;
+            color: #0f172a;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            font-weight: bold;
+            cursor: pointer;
+            width: 100%;
+        }
+
+        .back-link {
+            display: block;
+            margin-top: 15px;
+            color: #94a3b8;
+            text-decoration: none;
+            text-align: center;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="edit-container">
+        <h2><i class="fas fa-edit"></i> Edit {{ table_name }}</h2>
+        <form action="/admin/save/{{ table_name }}/{{ item.id }}" method="POST">
+            {% for key, value in item.items() %}
+            {% if key != 'id' and key != 'created_at' %}
+            <label style="font-size: 0.8rem; color: #38bdf8;">{{ key | capitalize }}</label>
+            {% if value|length > 100 %}
+            <textarea name="{{ key }}" rows="5">{{ value }}</textarea>
+            {% else %}
+            <input type="text" name="{{ key }}" value="{{ value }}">
+            {% endif %}
+            {% endif %}
+            {% endfor %}
+            <button type="submit">Save Changes</button>
+        </form>
+        <a href="/admin-habtie-2026" class="back-link">Cancel and Go Back</a>
+    </div>
+</body>
+
+</html>

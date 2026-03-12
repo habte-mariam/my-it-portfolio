@@ -174,10 +174,9 @@ document.addEventListener('DOMContentLoaded', () => {
             setTimeout(() => heroImg.classList.remove('spin-active'), 1000);
         };
     }
-
-    // --- 7. Typewriter Effect ---
+    // --- 7. Improved Typewriter ---
     const tw = document.querySelector('.typewriter');
-    const roles = ["IT Professional", "Software Developer", "Flutter Expert", "Tech Blogger"];
+    const roles = tw ? JSON.parse(tw.getAttribute('data-text')) : ["IT Professional"];
     let r = 0, c = 0, del = false;
 
     function type() {
