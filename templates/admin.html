@@ -1,64 +1,251 @@
 <!DOCTYPE html>
-<html>
+<html lang="am">
 
 <head>
-    <title>Habtie's Admin Dashboard</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Habtie's Admin | Command Center</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
     <style>
+        :root {
+            --bg: #0f172a;
+            --card: #1e293b;
+            --accent: #38bdf8;
+            --danger: #ef4444;
+            --success: #22c55e;
+        }
+
         body {
-            background: #0f172a;
+            background: var(--bg);
             color: white;
-            font-family: sans-serif;
+            font-family: 'Inter', sans-serif;
+            padding: 30px;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 20px;
+        }
+
+        .admin-card {
+            background: var(--card);
             padding: 20px;
+            border-radius: 15px;
+            border: 1px solid #334155;
+        }
+
+        h2 {
+            color: var(--accent);
+            border-bottom: 1px solid #334155;
+            padding-bottom: 10px;
+            margin-top: 0;
+        }
+
+        form {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        input,
+        textarea,
+        select {
+            background: #0f172a;
+            border: 1px solid #334155;
+            color: white;
+            padding: 10px;
+            border-radius: 5px;
+        }
+
+        button {
+            background: var(--accent);
+            color: #0f172a;
+            border: none;
+            padding: 10px;
+            border-radius: 5px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        button:hover {
+            opacity: 0.8;
         }
 
         table {
             width: 100%;
             border-collapse: collapse;
-            margin-top: 20px;
+            font-size: 0.85rem;
         }
 
         th,
         td {
-            border: 1px solid #1e293b;
-            padding: 12px;
+            padding: 10px;
             text-align: left;
+            border-bottom: 1px solid #334155;
         }
 
-        th {
-            background: #1e293b;
-            color: #38bdf8;
+        .del-btn {
+            color: var(--danger);
+            text-decoration: none;
         }
 
-        tr:nth-child(even) {
-            background: #1e293b;
+        .stats-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
         }
 
-        .stat {
-            font-size: 24px;
-            color: #38bdf8;
+        .stats-box {
+            font-size: 1.2rem;
+            color: var(--accent);
+            background: var(--card);
+            padding: 10px 20px;
+            border-radius: 10px;
+            border: 1px solid var(--accent);
+        }
+
+        .alert {
+            padding: 10px;
+            border-radius: 5px;
             margin-bottom: 20px;
+            list-style: none;
+        }
+
+        .success {
+            background: var(--success);
+            color: white;
         }
     </style>
 </head>
 
 <body>
-    <h1>Habtie's Portfolio Analytics</h1>
-    <div class="stat">Total Unique Visits: {{ count }}</div>
 
-    <table>
-        <tr>
-            <th>Date & Time</th>
-            <th>Location</th>
-            <th>IP Address</th>
-        </tr>
-        {% for visit in visits %}
-        <tr>
-            <td>{{ visit.created_at }}</td>
-            <td>{{ visit.location }}</td>
-            <td>{{ visit.ip }}</td>
-        </tr>
-        {% endfor %}
-    </table>
+    <div class="stats-header">
+        <h1><i class="fas fa-user-shield"></i> Habtie's Control Panel</h1>
+        <div class="stats-box">Total Visits: <strong>{{ count }}</strong></div>
+    </div>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}{% for category, message in messages %}
+    <div class="alert {{ category }}">{{ message }}</div>
+    {% endfor %}{% endif %}
+    {% endwith %}
+
+    <div class="grid">
+        <div class="admin-card">
+            <h2><i class="fas fa-chart-bar"></i> Quick Stats</h2>
+            <form action="/admin/update_stats" method="POST">
+                <input type="text" name="exp_years" placeholder="Exp (e.g. 2+)"
+                    value="{{ current_stats.exp_years if current_stats else '' }}">
+                <input type="text" name="projects_count" placeholder="Projects (e.g. 15+)"
+                    value="{{ current_stats.projects_count if current_stats else '' }}">
+                <input type="text" name="certs_count" placeholder="Certs (e.g. 7+)"
+                    value="{{ current_stats.certs_count if current_stats else '' }}">
+                <button type="submit">Update Stats</button>
+            </form>
+        </div>
+
+        <div class="admin-card">
+            <h2><i class="fas fa-user-edit"></i> About Me</h2>
+            <form action="/admin/update_about" method="POST">
+                <textarea name="content" rows="6"
+                    placeholder="Write your bio here...">{{ about.content if about else '' }}</textarea>
+                <button type="submit">Update Bio</button>
+            </form>
+        </div>
+
+        <div class="admin-card">
+            <h2><i class="fas fa-briefcase"></i> Experience</h2>
+            <form action="/admin/add_experience" method="POST">
+                <input type="text" name="title" placeholder="Job Title" required>
+                <input type="text" name="company" placeholder="Company" required>
+                <input type="text" name="duration" placeholder="Duration" required>
+                <input type="text" name="image_url" placeholder="Company Logo URL (Link)">
+                <button type="submit">Add Experience</button>
+            </form>
+
+
+            <table>
+                {% for exp in experiences %}
+                <tr>
+                    <td>{{ exp.title }} @ {{ exp.company }}</td>
+                    <td><a href="/admin/delete/experience/{{ exp.id }}" class="del-btn"
+                            onclick="return confirm('እርግጠኛ ነህ?')"><i class="fas fa-trash"></i></a></td>
+                </tr>
+                {% endfor %}
+            </table>
+        </div>
+
+        <div class="admin-card">
+            <h2><i class="fas fa-code"></i> Projects</h2>
+            <form action="/admin/add_projects" method="POST">
+                <input type="text" name="name" placeholder="Project Name" required>
+                <input type="text" name="tech_stack" placeholder="Tech Stack">
+                <input type="text" name="link" placeholder="GitHub/Link">
+                <input type="text" name="image_url" placeholder="Project Image URL (Link)">
+                <button type="submit">Add Project</button>
+            </form>
+            <table>
+                {% for proj in projects %}
+                <tr>
+                    <td>{{ proj.name }}</td>
+                    <td><a href="/admin/delete/projects/{{ proj.id }}" class="del-btn"
+                            onclick="return confirm('እርግጠኛ ነህ?')"><i class="fas fa-trash"></i></a></td>
+                </tr>
+                {% endfor %}
+            </table>
+        </div>
+
+        <div class="admin-card">
+            <h2><i class="fas fa-graduation-cap"></i> Education</h2>
+            <form action="/admin/add_education" method="POST">
+                <input type="text" name="title" placeholder="Degree/Cert" required>
+                <input type="text" name="institution" placeholder="Institution" required>
+                <select name="type">
+                    <option value="Education">Education</option>
+                    <option value="Certificate">Certificate</option>
+                </select>
+                <button type="submit">Add Education</button>
+            </form>
+            <table>
+                {% for item in education %}
+                <tr>
+                    <td>{{ item.title }}</td>
+                    <td><a href="/admin/delete/education/{{ item.id }}" class="del-btn"
+                            onclick="return confirm('እርግጠኛ ነህ?')"><i class="fas fa-trash"></i></a></td>
+                </tr>
+                {% endfor %}
+            </table>
+        </div>
+
+        <div class="admin-card" style="grid-column: 1 / -1;">
+            <h2><i class="fas fa-eye"></i> Recent Visitors</h2>
+            <div style="overflow-x: auto;">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Time</th>
+                            <th>Location</th>
+                            <th>IP</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for visit in visits %}
+                        <tr>
+                            <td>{{ visit.created_at }}</td>
+                            <td>{{ visit.location }}</td>
+                            <td><code>{{ visit.ip }}</code></td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
 </body>
 
 </html>

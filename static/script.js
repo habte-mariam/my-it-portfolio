@@ -1,52 +1,57 @@
-/* Habtie Tesfaw - Modern Custom Alerts & Background 2026 */
+/* Habtie Tesfaw - Modern Custom Alerts, Background & Auto-Logic 2026 */
 document.addEventListener('DOMContentLoaded', () => {
 
-    // 1. Tech Background (Animated Circles)
+    // 1. Tech Background (Animated Circles) - Reduced CPU usage
     const canvas = document.getElementById('particleCanvas');
-    const ctx = canvas.getContext('2d');
-    let width, height, centerX, centerY;
+    if (canvas) {
+        const ctx = canvas.getContext('2d');
+        let width, height, centerX, centerY;
 
-    const resize = () => {
-        width = canvas.width = window.innerWidth;
-        height = canvas.height = window.innerHeight;
-        centerX = width / 2;
-        centerY = height / 2;
-    };
-    window.onresize = resize; resize();
+        const resize = () => {
+            width = canvas.width = window.innerWidth;
+            height = canvas.height = window.innerHeight;
+            centerX = width / 2;
+            centerY = height / 2;
+        };
+        window.addEventListener('resize', resize, { passive: true });
+        resize();
 
-    let angle = 0;
-    function draw() {
-        ctx.clearRect(0, 0, width, height);
-        angle += 0.002;
-        for (let i = 0; i < 3; i++) {
-            ctx.beginPath();
-            ctx.arc(centerX, centerY, (150 + i * 100), angle * (i + 1), angle * (i + 1) + Math.PI * 1.5);
-            ctx.strokeStyle = `rgba(56, 189, 248, ${0.1 - i * 0.02})`;
-            ctx.stroke();
+        let angle = 0;
+        function draw() {
+            ctx.clearRect(0, 0, width, height);
+            angle += 0.0015; // Slightly slower for smoother feel
+            for (let i = 0; i < 3; i++) {
+                ctx.beginPath();
+                ctx.arc(centerX, centerY, (150 + i * 100), angle * (i + 1), angle * (i + 1) + Math.PI * 1.5);
+                ctx.strokeStyle = `rgba(56, 189, 248, ${0.08 - i * 0.02})`;
+                ctx.lineWidth = 1.5;
+                ctx.stroke();
+            }
+            requestAnimationFrame(draw);
         }
-        requestAnimationFrame(draw);
+        draw();
     }
-    draw();
 
-    // 2. Custom Kelvin Alert Function
+    // 2. Custom Alert Logic
     const alertBox = document.getElementById('customAlert');
     const alertMsg = document.getElementById('alertMessage');
 
     window.showAlert = (msg) => {
+        if (!alertBox || !alertMsg) return;
         alertMsg.textContent = msg;
         alertBox.style.display = 'flex';
-        // Kelvin Pop Effect (Scale & Fade)
         setTimeout(() => {
             alertBox.classList.add('show');
         }, 10);
     };
 
     window.closeAlert = () => {
+        if (!alertBox) return;
         alertBox.classList.remove('show');
         setTimeout(() => { alertBox.style.display = 'none'; }, 400);
     };
 
-    // 3. 50+ Variety Messages (ሀብቴን አትንኩት!)
+    // 3. Variety Messages (አጭር ተደርገው የተስተካከሉ)
     const messages = [
         "አትንኩኝ አልኩ እኮ! 😠", "ኧረ ተው ስራ ላይ ነኝ! 👨‍💻", "አሁንም? እስኪ ሌላ ቦታ ንካ! 😂",
         "ይህ ካርድ Glassmorphism ይባላል! ✨", "Flutter የኔ ምርጥ ጓደኛ ነው! 💙", "Dart ታውቃለህ? 🎯",
@@ -116,20 +121,25 @@ document.addEventListener('DOMContentLoaded', () => {
         "Habtie - Gambella, Ethiopia! 🇪🇹"
     ];
 
-    // ካርዶቹ ላይ "አትንኩኝ" Button መፍጠር
-    document.querySelectorAll('.card').forEach(card => {
-        const btn = document.createElement('button');
-        btn.innerHTML = "Don't Touch 🚫";
-        btn.className = "dont-touch-btn";
-        btn.onclick = (e) => {
-            e.stopPropagation();
-            const randomMsg = messages[Math.floor(Math.random() * messages.length)];
-            showAlert(randomMsg);
-        };
-        card.appendChild(btn);
-    });
+    // 4. "Don't Touch" Button Injection (ለአዳዲስ ካርዶችም ጭምር)
+    const injectButtons = () => {
+        document.querySelectorAll('.card').forEach(card => {
+            if (!card.querySelector('.dont-touch-btn')) {
+                const btn = document.createElement('button');
+                btn.innerHTML = "Don't Touch 🚫";
+                btn.className = "dont-touch-btn";
+                btn.onclick = (e) => {
+                    e.stopPropagation();
+                    const randomMsg = messages[Math.floor(Math.random() * messages.length)];
+                    showAlert(randomMsg);
+                };
+                card.appendChild(btn);
+            }
+        });
+    };
+    injectButtons();
 
-    // 4. Hero Photo Interaction
+    // 5. Hero Photo Spin
     const heroImg = document.querySelector('.hero-img');
     if (heroImg) {
         heroImg.onclick = () => {
@@ -139,17 +149,36 @@ document.addEventListener('DOMContentLoaded', () => {
         };
     }
 
-    // 5. Typewriter Effect
+    // 6. Typewriter Effect
     const tw = document.querySelector('.typewriter');
-    const roles = ["IT Professional", "Software Developer", "Flutter Expert"];
+    const roles = ["IT Professional", "Software Developer", "Flutter Expert", "Tech Blogger"];
     let r = 0, c = 0, del = false;
+
     function type() {
         if (!tw) return;
         const full = roles[r];
         tw.textContent = del ? full.substring(0, c--) : full.substring(0, c++);
-        if (!del && c > full.length) { del = true; setTimeout(type, 2000); }
-        else if (del && c < 0) { del = false; r = (r + 1) % roles.length; setTimeout(type, 500); }
-        else setTimeout(type, del ? 50 : 150);
+
+        if (!del && c > full.length) {
+            del = true;
+            setTimeout(type, 2000);
+        } else if (del && c < 0) {
+            del = false;
+            r = (r + 1) % roles.length;
+            setTimeout(type, 500);
+        } else {
+            setTimeout(type, del ? 50 : 150);
+        }
     }
     type();
+
+    // 7. Smooth Scroll for Nav Links
+    document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+        anchor.addEventListener('click', function (e) {
+            e.preventDefault();
+            document.querySelector(this.getAttribute('href')).scrollIntoView({
+                behavior: 'smooth'
+            });
+        });
+    });
 });

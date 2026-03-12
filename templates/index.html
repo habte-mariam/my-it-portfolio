@@ -14,13 +14,17 @@
 
     <canvas id="particleCanvas"></canvas>
 
+    <a href="{{ url_for('static', filename='habtie_cv.pdf') }}" class="floating-cv" download>
+        <i class="fas fa-file-pdf"></i> Resume
+    </a>
+
     <nav>
         <div class="logo">Habtie<span>.dev</span></div>
         <div class="nav-links">
             <a href="#home">Home</a>
-            <a href="#about">About</a>
-            <a href="#services">Services</a>
-            <a href="#skills">Skills</a>
+            <a href="#experience">Experience</a>
+            <a href="#education">Education</a>
+            <a href="#blog">Blog</a>
             <a href="#projects">Projects</a>
             <a href="#contact">Contact</a>
         </div>
@@ -39,13 +43,10 @@
             <div class="image-wrapper">
                 <img src="{{ url_for('static', filename='profile.jpg') }}" alt="Habtie Tesfaw" class="hero-img">
             </div>
-
             <h1 class="glitch-text">Hello! I'm Habtie Tesfaw</h1>
-
             <div class="type-wrap">
                 <span class="typewriter"></span>
             </div>
-
             <div class="btn-group">
                 <a href="https://github.com/habtie" class="btn btn-github" target="_blank"><i class="fab fa-github"></i>
                     GitHub</a>
@@ -62,22 +63,68 @@
 
         <div class="stats-container">
             <div class="stat-item">
-                <h3>3+</h3>
+                <h3>{{ stats.exp_years|default('3+') }}</h3>
                 <p>Years Experience</p>
             </div>
             <div class="stat-item">
-                <h3>10+</h3>
+                <h3>{{ stats.projects_count|default('10+') }}</h3>
                 <p>Projects</p>
             </div>
             <div class="stat-item">
-                <h3>5+</h3>
+                <h3>{{ stats.certs_count|default('5+') }}</h3>
                 <p>Certificates</p>
             </div>
         </div>
 
+        <section class="card dynamic-card" id="experience">
+            <h2><i class="fas fa-briefcase"></i> Experience </h2>
+            <div class="project-grid">
+                {% for exp in experiences %}
+                <div class="project-item">
+                    {% if exp.image_url %}
+                    <div class="project-img-wrapper">
+                        <img src="{{ exp.image_url }}" alt="{{ exp.title }}" class="project-img">
+                    </div>
+                    {% endif %}
+                    <div class="project-info">
+                        <h4>{{ exp.title }}</h4>
+                        <p class="project-tag">{{ exp.company }} | {{ exp.duration }}</p>
+                        <p>{{ exp.description }}</p>
+                    </div>
+                </div>
+                {% else %}
+                <p style="text-align: center; color: var(--text-muted);">የስራ ልምዶች ገና አልተጫኑም...</p>
+                {% endfor %}
+            </div>
+        </section>
+
+        {% if education_certs %}
+        <section class="card dynamic-card" id="education">
+            <h2><i class="fas fa-graduation-cap"></i> Education & Certificates</h2>
+            <div class="project-grid">
+                {% for item in education_certs %}
+                <div class="project-item">
+                    <div class="project-info">
+                        <h4>{{ item.title }}</h4>
+                        <p class="project-tag">{{ item.institution }} | {{ item.year }}</p>
+                        <p class="badge">{{ item.type }}</p>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </section>
+        {% endif %}
+
         <section class="card dynamic-card" id="services">
             <h2><i class="fas fa-laptop-code"></i> Services </h2>
             <div class="services-grid">
+                {% for service in services %}
+                <div class="service-card">
+                    <i class="{{ service.icon }}"></i>
+                    <h4>{{ service.title }}</h4>
+                    <p>{{ service.description }}</p>
+                </div>
+                {% else %}
                 <div class="service-card">
                     <i class="fas fa-mobile-alt"></i>
                     <h4>App Development</h4>
@@ -88,44 +135,32 @@
                     <h4>IT Support</h4>
                     <p>Network support and computer maintenance services.</p>
                 </div>
+                {% endfor %}
             </div>
         </section>
 
         <section class="card dynamic-card" id="projects">
             <h2><i class="fas fa-lightbulb"></i> Projects </h2>
             <div class="project-grid">
-
-                <div class="project-item featured-project">
-                    <div class="project-img-wrapper">
-                        <img src="{{ url_for('static', filename='cv_maker.png') }}" alt="CV Maker Pro"
-                            class="project-img">
-                    </div>
-                    <div class="project-info">
-                        <h4>CV Maker Pro</h4>
-                        <p class="project-tag">Flutter | Dart | Supabase</p>
-                        <p>Professional resumes made easy. Just fill in your details and generate an impressive CV in
-                            seconds. Built for speed and efficiency.</p>
-                        <div class="project-links">
-                            <a href="https://github.com/habte-mariam/my_pro_cv" target="_blank" class="btn-sm">
-                                <i class="fab fa-github"></i> Code
-                            </a>
-                        </div>
-                    </div>
-                </div>
-
+                {% for project in projects %}
                 <div class="project-item">
                     <div class="project-img-wrapper">
-                        <img src="{{ url_for('static', filename='procurement.jpg') }}" alt="Procurement System"
-                            class="project-img">
+                        <img src="{{ project.image_url or url_for('static', filename='default-project.jpg') }}"
+                            alt="{{ project.name }}" class="project-img">
                     </div>
                     <div class="project-info">
-                        <h4>Procurement Management System</h4>
-                        <p class="project-tag">Web-Based Automation</p>
-                        <p>A web-based system designed to streamline the procurement process, ensuring efficiency and
-                            transparency in managing orders.</p>
+                        <h4>{{ project.name }}</h4>
+                        <p class="project-tag">{{ project.tech_stack }}</p>
+                        <p>{{ project.description }}</p>
+                        {% if project.link %}
+                        <div class="project-links">
+                            <a href="{{ project.link }}" target="_blank" class="btn-sm"><i class="fab fa-github"></i>
+                                Code</a>
+                        </div>
+                        {% endif %}
                     </div>
                 </div>
-
+                {% endfor %}
             </div>
         </section>
 
@@ -145,14 +180,6 @@
         <p>&copy; 2026 Habtie Tesfaw | IT Professional</p>
         <p class="location"><i class="fas fa-map-marker-alt"></i> Gambela, Ethiopia 🇪🇹</p>
     </footer>
-
-    <div id="customAlert" class="custom-alert">
-        <div class="alert-content">
-            <i class="fas fa-bell alert-icon"></i>
-            <p id="alertMessage"></p>
-            <button onclick="closeAlert()" class="alert-btn">እሺ</button>
-        </div>
-    </div>
 
     <script src="{{ url_for('static', filename='script.js') }}"></script>
 </body>
