@@ -116,6 +116,160 @@ nav {
     transform: rotateY(360deg) scale(1.05);
 }
 
+/* --- About Container Setup --- */
+.about-container {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 40px;
+    /* ክፍተቱን ትንሽ ሰፋ አድርጌዋለሁ */
+    max-width: 1000px;
+    margin: 0 auto;
+    text-align: center;
+}
+
+/* ምስል ካለ ጎን ለጎን እንዲሆኑ */
+.about-container.has-photo {
+    flex-direction: row;
+    text-align: left;
+    align-items: center;
+}
+
+
+
+/* የሚሽከረከረው ቀለበት */
+.rotating-ring {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    border: 3px dashed var(--accent);
+    border-top-color: transparent;
+    animation: rotateRing 6s linear infinite;
+    filter: drop-shadow(0 0 5px var(--accent));
+}
+
+@keyframes rotateRing {
+    from {
+        transform: rotate(0deg);
+    }
+
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+/* =========================================
+   ABOUT SECTION - FULL STYLING
+   ========================================= */
+
+/* --- About Container Setup --- */
+.about-container {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 40px;
+    max-width: 1000px;
+    margin: 0 auto;
+    text-align: center;
+}
+
+/* ምስል ካለ ጎን ለጎን እንዲሆኑ (Desktop) */
+.about-container.has-photo {
+    flex-direction: row;
+    text-align: left;
+    align-items: center;
+}
+
+/* --- 3D Photo Wrapper --- */
+.about-photo-wrapper {
+    position: relative;
+    width: 280px;
+    height: 280px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    perspective: 1000px;
+    /* ለ 3D Tilt እይታ ወሳኝ ነው */
+    flex-shrink: 0;
+    overflow: visible !important;
+}
+
+/* የሚሽከረከረው ቀለበት */
+.rotating-ring {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    border: 3px dashed var(--accent);
+    border-top-color: transparent;
+    animation: rotateRing 6s linear infinite;
+    filter: drop-shadow(0 0 5px var(--accent));
+    pointer-events: none;
+    /* ማውዝ እንዳያግድ */
+}
+
+@keyframes rotateRing {
+    from {
+        transform: rotate(0deg);
+    }
+
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+/* ምስሉን የያዘው መለስተኛ ክፍል */
+.about-photo {
+    position: relative;
+    z-index: 5;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    transform-style: preserve-3d;
+}
+
+/* --- Photo Styling (ከ 3D Tilt ጋር የሚሰራ) --- */
+.about-photo img {
+    display: block !important;
+    width: 240px;
+    height: 240px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 4px solid rgba(255, 255, 255, 0.1);
+    box-shadow: 0 15px 35px rgba(0, 0, 0, 0.4);
+    z-index: 10;
+    transition: transform 0.1s ease-out;
+    /* ለ Tilt ለስላሳ እንቅስቃሴ */
+    background-color: #222;
+}
+
+/* --- About Text --- */
+.about-text {
+    font-size: 1.1rem;
+    color: var(--text-muted);
+    line-height: 1.8;
+    flex: 1;
+}
+
+/* --- Mobile Responsive (768px በታች ላሉ) --- */
+@media (max-width: 768px) {
+    .about-container.has-photo {
+        flex-direction: column;
+        text-align: center;
+    }
+
+    .about-photo-wrapper {
+        width: 220px;
+        height: 220px;
+    }
+
+    .about-photo img {
+        width: 190px;
+        height: 190px;
+    }
+}
+
 /* --- Stats --- */
 .container {
     padding: 0 5% 100px;

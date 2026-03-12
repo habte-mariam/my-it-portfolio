@@ -40,9 +40,6 @@
             border-bottom: 1px solid #334155;
             padding-bottom: 10px;
             margin-top: 0;
-            display: flex;
-            align-items: center;
-            gap: 10px;
         }
 
         form {
@@ -60,8 +57,6 @@
             color: white;
             padding: 10px;
             border-radius: 5px;
-            width: 100%;
-            box-sizing: border-box;
         }
 
         button {
@@ -77,11 +72,6 @@
 
         button:hover {
             opacity: 0.8;
-        }
-
-        .table-container {
-            max-height: 300px;
-            overflow-y: auto;
         }
 
         table {
@@ -118,9 +108,8 @@
             border: 1px solid var(--accent);
         }
 
-        /* Diagnostic ስህተት የነበረባቸው ክፍሎች ማስተካከያ */
         .alert {
-            padding: 15px;
+            padding: 10px;
             border-radius: 5px;
             margin-bottom: 20px;
             list-style: none;
@@ -128,11 +117,6 @@
 
         .success {
             background: var(--success);
-            color: white;
-        }
-
-        .error {
-            background: var(--danger);
             color: white;
         }
     </style>
@@ -156,11 +140,11 @@
             <h2><i class="fas fa-chart-bar"></i> Quick Stats</h2>
             <form action="/admin/update_stats" method="POST">
                 <input type="text" name="exp_years" placeholder="Exp (e.g. 2+)"
-                    value="{{ current_stats.exp_years if current_stats else '' }}">
+                    value="{{ current_stats.exp_years if current_stats }}">
                 <input type="text" name="projects_count" placeholder="Projects (e.g. 15+)"
-                    value="{{ current_stats.projects_count if current_stats else '' }}">
+                    value="{{ current_stats.projects_count if current_stats }}">
                 <input type="text" name="certs_count" placeholder="Certs (e.g. 7+)"
-                    value="{{ current_stats.certs_count if current_stats else '' }}">
+                    value="{{ current_stats.certs_count if current_stats }}">
                 <button type="submit">Update Stats</button>
             </form>
         </div>
@@ -168,10 +152,21 @@
         <div class="admin-card">
             <h2><i class="fas fa-user-edit"></i> About Me</h2>
             <form action="/admin/update_about" method="POST">
+                <input type="text" name="image_url" placeholder="Profile Image URL (Link)"
+                    value="{{ about.image_url if about else '' }}">
+
                 <textarea name="content" rows="6"
                     placeholder="Write your bio here...">{{ about.content if about else '' }}</textarea>
-                <button type="submit">Update Bio</button>
+
+                <button type="submit">Update Bio & Photo</button>
             </form>
+
+            {% if about and about.image_url %}
+            <div style="margin-top: 10px; text-align: center;">
+                <img src="{{ about.image_url }}" alt="Profile"
+                    style="width: 80px; height: 80px; border-radius: 50%; object-fit: cover; border: 2px solid var(--accent);">
+            </div>
+            {% endif %}
         </div>
 
         <div class="admin-card">
@@ -179,7 +174,9 @@
             <form action="/admin/add_experience" method="POST">
                 <input type="text" name="title" placeholder="Job Title" required>
                 <input type="text" name="company" placeholder="Company" required>
-                <input type="text" name="duration" placeholder="Duration" required>
+                <input type="text" name="duration" placeholder="Duration (e.g. 2024-Present)">
+                <input type="text" name="image_url" placeholder="Company Logo URL">
+                <textarea name="description" placeholder="Job description..."></textarea>
                 <button type="submit">Add Experience</button>
             </form>
             <div class="table-container">
@@ -195,29 +192,98 @@
             </div>
         </div>
 
-        <div class="admin-card" style="grid-column: 1 / -1;">
-            <h2><i class="fas fa-eye"></i> Recent Visitors</h2>
-            <div style="overflow-x: auto;">
+        <div class="admin-card">
+            <h2><i class="fas fa-code"></i> Projects</h2>
+            <form action="/admin/add_projects" method="POST">
+                <input type="text" name="name" placeholder="Project Name" required>
+                <input type="text" name="tech_stack" placeholder="Tech Stack (e.g. Flutter, Supabase)">
+                <input type="text" name="link" placeholder="GitHub/Live Link">
+                <input type="text" name="image_url" placeholder="Project Image URL">
+                <textarea name="description" placeholder="Project description..."></textarea>
+                <button type="submit">Add Project</button>
+            </form>
+            <div class="table-container">
                 <table>
-                    <thead>
-                        <tr>
-                            <th>Time</th>
-                            <th>Location</th>
-                            <th>IP</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        {% for visit in visits %}
-                        <tr>
-                            <td>{{ visit.created_at }}</td>
-                            <td>{{ visit.location }}</td>
-                            <td><code>{{ visit.ip }}</code></td>
-                        </tr>
-                        {% endfor %}
-                    </tbody>
+                    {% for proj in projects %}
+                    <tr>
+                        <td>{{ proj.name }}</td>
+                        <td><a href="/admin/delete/projects/{{ proj.id }}" class="del-btn"
+                                onclick="return confirm('እርግጠኛ ነህ?')"><i class="fas fa-trash"></i></a></td>
+                    </tr>
+                    {% endfor %}
                 </table>
             </div>
         </div>
+
+        <div class="admin-card">
+            <h2><i class="fas fa-graduation-cap"></i> Education & Certs</h2>
+            <form action="/admin/add_education" method="POST">
+                <input type="text" name="title" placeholder="Degree/Cert Title" required>
+                <input type="text" name="institution" placeholder="Institution" required>
+                <input type="text" name="year" placeholder="Year">
+                <input type="text" name="image_url" placeholder="Cert Image/Logo URL">
+                <select name="type">
+                    <option value="Education">Education</option>
+                    <option value="Certificate">Certificate</option>
+                </select>
+                <button type="submit">Add Education</button>
+            </form>
+            <div class="table-container">
+                <table>
+                    {% for item in education %}
+                    <tr>
+                        <td>{{ item.title }} - {{ item.type }}</td>
+                        <td><a href="/admin/delete/education/{{ item.id }}" class="del-btn"
+                                onclick="return confirm('እርግጠኛ ነህ?')"><i class="fas fa-trash"></i></a></td>
+                    </tr>
+                    {% endfor %}
+                </table>
+            </div>
+        </div>
+
+        <div class="admin-card">
+            <h2><i class="fas fa-concierge-bell"></i> Services</h2>
+            <form action="/admin/add_service" method="POST">
+                <input type="text" name="title" placeholder="Service Title" required>
+                <input type="text" name="icon" placeholder="FontAwesome Icon (e.g. fas fa-mobile)">
+                <textarea name="description" placeholder="Service description..."></textarea>
+                <button type="submit">Add Service</button>
+            </form>
+        </div>
+
+        <div class="admin-card">
+            <h2><i class="fas fa-lightbulb"></i> Tech Bites</h2>
+            <form action="/admin/add_tech_bite" method="POST">
+                <input type="text" name="title" placeholder="Topic Title" required>
+                <input type="text" name="category" placeholder="Category">
+                <textarea name="content" placeholder="Bite content..."></textarea>
+                <button type="submit">Add Tech Bite</button>
+            </form>
+        </div>
+    </div>
+    <div class="admin-card" style="grid-column: 1 / -1;">
+        <h2><i class="fas fa-eye"></i> Recent Visitors</h2>
+        <div style="overflow-x: auto;">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Time</th>
+                        <th>Location</th>
+                        <th>IP</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for visit in visits %}
+                    <tr>
+                        <td>{{ visit.created_at }}</td>
+                        <td>{{ visit.location }}</td>
+                        <td><code>{{ visit.ip }}</code></td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
     </div>
 </body>
 
