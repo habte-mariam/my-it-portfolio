@@ -201,7 +201,7 @@ document.addEventListener('DOMContentLoaded', () => {
     ];
 
 
-    // 5. "Don't Touch" Button Injection (በካርዱ ላይ መልዕክት የሚያሳይ)
+    // --- 5. "Don't Touch" Button Logic (Card Spin & Global Alert) ---
     const injectButtons = () => {
         document.querySelectorAll('.card, .dynamic-card').forEach(card => {
             if (!card.querySelector('.dont-touch-btn')) {
@@ -209,24 +209,28 @@ document.addEventListener('DOMContentLoaded', () => {
                 btn.innerHTML = "Don't Touch 🚫";
                 btn.className = "dont-touch-btn";
 
-                // መልዕክት የሚቀመጥበት ቦታ (Overlay) በካርዱ ላይ እንፈጥራለን
-                const msgOverlay = document.createElement('div');
-                msgOverlay.className = "card-msg-overlay";
-                card.style.position = "relative"; // ካርዱ የ Overlay-ው መነሻ እንዲሆን
-                card.appendChild(msgOverlay);
+                // ካርዱ የ Overlay መነሻ እንዲሆን
+                card.style.position = "relative";
 
                 btn.onclick = (e) => {
+                    // የካርዱን ሊንክ እንዳይከፍት መከልከል
                     e.stopPropagation();
+
+                    // 1. ካርዱ እንዲዞር ማድረግ (ልክ እንደ ፎቶው)
+                    card.classList.add('spin-active');
+
+                    // 2. በዘፈቀደ አንድ መልዕክት መምረጥ
                     const randomMsg = messages[Math.floor(Math.random() * messages.length)];
 
-                    // መልዕክቱን ማሳየት
-                    msgOverlay.textContent = randomMsg;
-                    msgOverlay.classList.add('show-msg');
+                    // 3. መልዕክቱን በዛ በሚያምረው Alert Dialog ማሳየት
+                    if (window.showAlert) {
+                        window.showAlert(randomMsg);
+                    }
 
-                    // ከ 3 ሰከንድ በኋላ መልዕክቱን ማጥፋት
+                    // 4. አኒሜሽኑ ሲያልቅ Spin ክላሱን ማንሳት (ለቀጣይ ዝግጁ እንዲሆን)
                     setTimeout(() => {
-                        msgOverlay.classList.remove('show-msg');
-                    }, 3000);
+                        card.classList.remove('spin-active');
+                    }, 1000);
                 };
                 card.appendChild(btn);
             }

@@ -2,11 +2,13 @@ from itertools import count
 from visit_log import log_visitor
 
 from flask import Flask, render_template, request, redirect, url_for, flash
+from cv_manager import delete_from_supabase, upload_to_supabase, get_cv_url
 import os
 import requests
 from dotenv import load_dotenv
 from supabase import create_client, Client
 from flask_mail import Mail, Message
+
 
 load_dotenv()
 
@@ -49,27 +51,34 @@ def get_user_location():
 
 @app.route('/')
 def home():
+    # 1. የቪዚተር አካባቢን እና IP ማግኘት
+    # ካለህ ተጠቀም፣ ካልሆነ ግን helper functionህ መሆኑን አረጋግጥ
+
     location, ip = get_user_location()
 
-    # የቪዚተር መሣሪያ መረጃን ማዘጋጀት
+    # 2. የቪዚተር መሣሪያ መረጃን ማዘጋጀት
     platform = request.user_agent.platform or "Unknown"
     browser = request.user_agent.browser or "Unknown"
     language = request.accept_languages.best or "en"
 
-    data = {"experiences": [], "projects": [], "education": [], "education_certs": [],
-            "services": [], "stats": {}, "about": {}, "tech_bites": []}
+    # ዳታ የምንሰበስብበት መዋቅር
+    data = {
+        "experiences": [], "projects": [], "education": [],
+        "education_certs": [], "services": [], "stats": {},
+        "about": {}, "tech_bites": [], "cv_url": "#"  # cv_url እዚህ ተጨምሯል
+    }
 
     if supabase:
         try:
-            # 1. መረጃውን ለሁለቱም ሰንጠረዦች ማስገባት (አሁን Dashboard ላይ እንዲታይ ያደርገዋል)
-            # ወደ 'visits' (ለ Location/IP ሰንጠረዥ)
+            # --- ሀ. የጎብኚ መረጃን መመዝገብ (Analytics) ---
+            # ወደ 'visits' ሰንጠረዥ
             supabase.table("visits").insert({
                 "location": location,
                 "ip": ip,
                 "device_type": platform
             }).execute()
 
-            # ወደ 'visitor_insights' (ለግራፍ እና ለ Analytics ገጽ)
+            # ወደ 'visitor_insights' ሰንጠረዥ
             supabase.table("visitor_insights").insert({
                 "city_location": location,
                 "ip_address": ip,
@@ -77,21 +86,30 @@ def home():
                 "browser_language": language
             }).execute()
 
-            # 2. የፖርትፎሊዮ ዳታዎችን መሳብ
+            # --- ለ. የ Resume URL ከ Supabase ማምጣት (አዲሱ ክፍል) ---
+            from cv_manager import get_cv_url
+            data["cv_url"] = get_cv_url()
+
+            # --- ሐ. የፖርትፎሊዮ ይዘቶችን መሳብ ---
             data["experiences"] = supabase.table("experience").select(
                 "*").order("id", desc=True).execute().data or []
+
             data["projects"] = supabase.table("projects").select(
                 "*").order("id", desc=True).execute().data or []
+
             data["education"] = supabase.table("education").select(
                 "*").order("id", desc=True).execute().data or []
+
             data["education_certs"] = supabase.table("education_certs").select(
                 "*").order("id", desc=True).execute().data or []
+
             data["services"] = supabase.table(
                 "services").select("*").execute().data or []
+
             data["tech_bites"] = supabase.table(
                 "tech_bites").select("*").execute().data or []
 
-            # 3. አውቶማቲክ ስታቲስቲክስ
+            # --- መ. አውቶማቲክ ስታቲስቲክስ መስራት ---
             import datetime
             auto_exp = datetime.datetime.now().year - 2023
             data["stats"] = {
@@ -100,7 +118,7 @@ def home():
                 "certs_count": f"{len(data['education_certs'])}+"
             }
 
-            # 4. About Me
+            # --- ሠ. About Me መረጃ ማምጣት ---
             about_res = supabase.table("about_me").select(
                 "*").eq("id", 1).execute()
             if about_res.data:
@@ -109,7 +127,31 @@ def home():
         except Exception as e:
             print(f"Home Page Error: {e}")
 
+    # ሁሉንም ዳታ ለ index.html መላክ
     return render_template('index.html', **data)
+
+
+@app.route('/admin/upload_cv', methods=['POST'])
+def admin_upload_cv():
+    if 'user_cv' not in request.files:
+        flash("ፋይል አልተገኘም!", "error")
+        return redirect(url_for('admin_dashboard'))
+
+    file = request.files['user_cv']
+    # የ cv_manager ፈንክሽንን እንጠራዋለን
+    success, message = upload_to_supabase(file)
+
+    flash(message, "success" if success else "error")
+    return redirect(url_for('admin_dashboard'))
+
+
+@app.route('/admin/delete_cv')
+def admin_delete_cv():
+    # የ cv_manager ፈንክሽንን እንጠራዋለን
+    success, message = delete_from_supabase()
+
+    flash(message, "success" if success else "error")
+    return redirect(url_for('admin_dashboard'))
 
 
 @app.route('/admin-habtie-2026')
