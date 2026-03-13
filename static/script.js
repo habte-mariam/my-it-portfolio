@@ -1,35 +1,78 @@
 /* Habtie Tesfaw - Modern Custom Alerts, Background & Security Logic 2026 */
 document.addEventListener('DOMContentLoaded', () => {
 
-    // --- 1. Tech Background (Animated Circles) ---
+    // -// --- 1. Modern 3D Tech Background (Floating Particles) ---
     const canvas = document.getElementById('particleCanvas');
     if (canvas) {
         const ctx = canvas.getContext('2d');
-        let width, height, centerX, centerY;
+        let width, height, particles = [];
 
         const resize = () => {
             width = canvas.width = window.innerWidth;
             height = canvas.height = window.innerHeight;
-            centerX = width / 2;
-            centerY = height / 2;
         };
-        window.addEventListener('resize', resize, { passive: true });
+        window.addEventListener('resize', resize);
         resize();
 
-        let angle = 0;
-        function draw() {
-            ctx.clearRect(0, 0, width, height);
-            angle += 0.0015;
-            for (let i = 0; i < 3; i++) {
-                ctx.beginPath();
-                ctx.arc(centerX, centerY, (150 + i * 100), angle * (i + 1), angle * (i + 1) + Math.PI * 1.5);
-                ctx.strokeStyle = `rgba(56, 189, 248, ${0.08 - i * 0.02})`;
-                ctx.lineWidth = 1.5;
-                ctx.stroke();
+        // የነጥቦቹ ብዛት (በጣም እንዳይበዛ 80 ይበቃል)
+        const particleCount = 80;
+
+        class Particle {
+            constructor() {
+                this.init();
             }
-            requestAnimationFrame(draw);
+            init() {
+                this.x = Math.random() * width;
+                this.y = Math.random() * height;
+                this.z = Math.random() * width; // 3D ጥልቀት ለመስጠት
+                this.vx = (Math.random() - 0.5) * 0.5;
+                this.vy = (Math.random() - 0.5) * 0.5;
+            }
+            update() {
+                this.x += this.vx;
+                this.y += this.vy;
+
+                if (this.x < 0 || this.x > width) this.vx *= -1;
+                if (this.y < 0 || this.y > height) this.vy *= -1;
+            }
+            draw() {
+                // ለ 3D ውጤት መጠናቸውን እንደ ርቀታቸው መቀየር
+                let size = (width / (this.z + width)) * 2;
+                let opacity = size / 2;
+
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, size, 0, Math.PI * 2);
+                ctx.fillStyle = `rgba(56, 189, 248, ${opacity})`;
+                ctx.fill();
+            }
         }
-        draw();
+
+        for (let i = 0; i < particleCount; i++) particles.push(new Particle());
+
+        function animate() {
+            ctx.clearRect(0, 0, width, height);
+
+            particles.forEach((p, index) => {
+                p.update();
+                p.draw();
+
+                // ነጥቦቹን በመስመር ማገናኘት (የመረብ ውጤት ለመስጠት)
+                for (let j = index + 1; j < particles.length; j++) {
+                    let p2 = particles[j];
+                    let dist = Math.hypot(p.x - p2.x, p.y - p2.y);
+                    if (dist < 120) {
+                        ctx.beginPath();
+                        ctx.moveTo(p.x, p.y);
+                        ctx.lineTo(p2.x, p2.y);
+                        ctx.strokeStyle = `rgba(56, 189, 248, ${0.15 - dist / 120})`;
+                        ctx.lineWidth = 0.5;
+                        ctx.stroke();
+                    }
+                }
+            });
+            requestAnimationFrame(animate);
+        }
+        animate();
     }
 
     // --- 2. Custom Alert Logic (Global functions) ---
@@ -71,7 +114,32 @@ document.addEventListener('DOMContentLoaded', () => {
             alertBox.style.display = 'none';
         }, 400);
     };
+    // --- 3. Flash Message Logic (ለ Backend ማሳወቂያዎች) ---
+    const flash = document.querySelector('.flash-msg');
+    const flashBar = document.querySelector('.flash-progress-bar');
 
+    if (flash) {
+        // ገጹ እንደተከፈተ መልዕክቱን በ Bounce አሳይ
+        setTimeout(() => {
+            flash.classList.add('show');
+
+            // ፕሮግረስ ባሩን ማስጀመር (ወደ 0 እንዲቀንስ ማድረግ)
+            if (flashBar) {
+                flashBar.style.transition = 'none';
+                flashBar.style.width = '100%';
+
+                setTimeout(() => {
+                    flashBar.style.transition = 'width 4s linear';
+                    flashBar.style.width = '0%';
+                }, 100);
+            }
+        }, 100);
+
+        // ከ 4 ሰከንድ በኋላ መልዕክቱን በራሱ እንዲጠፋ ማድረግ
+        setTimeout(() => {
+            flash.classList.remove('show');
+        }, 4000);
+    }
     // --- 3. Security Logic: Anti-Phishing ---
     const contactForm = document.getElementById('contact-form');
     if (contactForm) {
@@ -216,6 +284,7 @@ document.addEventListener('DOMContentLoaded', () => {
             setTimeout(() => heroImg.classList.remove('spin-active'), 1000);
         };
     }
+
     // --- 7. Improved Typewriter ---
     const tw = document.querySelector('.typewriter');
     const roles = tw ? JSON.parse(tw.getAttribute('data-text')) : ["IT Professional"];

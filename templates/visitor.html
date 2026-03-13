@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="am">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Visitor Analytics - Habte</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/visitor.css') }}">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+
+<body>
+
+    <div class="container">
+        <h1>📈 የቪዚተሮች መረጃ (Visitor Analytics)</h1>
+
+        <div class="stats-grid">
+            <div class="stat-card">
+                <h3>ጠቅላላ ጉብኝት</h3>
+                <p>{{ total }}</p>
+            </div>
+            <div class="stat-card">
+                <h3>ሞባይል (Mobile)</h3>
+                <p>{{ mobile }}</p>
+            </div>
+            <div class="stat-card">
+                <h3>ዴስክቶፕ (Desktop)</h3>
+                <p>{{ desktop }}</p>
+            </div>
+        </div>
+
+        <div class="chart-section">
+            <div class="chart-container">
+                <canvas id="visitorChart"></canvas>
+            </div>
+        </div>
+
+        <div class="table-container">
+            <table>
+                <thead>
+                    <tr>
+                        <th>ጊዜ</th>
+                        <th>IP Address</th>
+                        <th>መሣሪያ</th>
+                        <th>ቋንቋ</th>
+                        <th>ስክሪን</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for visit in visits %}
+                    <tr>
+                        <td>{{ visit.created_at[:16] }}</td>
+                        <td>{{ visit.ip_address }}</td>
+                        <td><span class="device-badge">{{ visit.device_platform }}</span></td>
+                        <td>{{ visit.browser_language }}</td>
+                        <td>{{ visit.screen_resolution }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/visitor_chart.js') }}"></script>
+    <script>
+        // Flask ዳታውን ለ JS ፈንክሽኑ ያስረክባል
+        initVisitorChart(Number('{{ mobile }}'), Number('{{ desktop }}'));
+    </script>
+
+</body>
+
+</html>

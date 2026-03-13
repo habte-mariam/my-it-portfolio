@@ -1,4 +1,5 @@
 from itertools import count
+from visit_log import log_visitor
 
 from flask import Flask, render_template, request, redirect, url_for, flash
 import os
@@ -49,16 +50,34 @@ def get_user_location():
 @app.route('/')
 def home():
     location, ip = get_user_location()
+
+    # የቪዚተር መሣሪያ መረጃን ማዘጋጀት
+    platform = request.user_agent.platform or "Unknown"
+    browser = request.user_agent.browser or "Unknown"
+    language = request.accept_languages.best or "en"
+
     data = {"experiences": [], "projects": [], "education": [], "education_certs": [],
             "services": [], "stats": {}, "about": {}, "tech_bites": []}
 
     if supabase:
         try:
-            # 1. ጉብኝቱን መመዝገብ
-            supabase.table("visits").insert(
-                {"location": location, "ip": ip}).execute()
+            # 1. መረጃውን ለሁለቱም ሰንጠረዦች ማስገባት (አሁን Dashboard ላይ እንዲታይ ያደርገዋል)
+            # ወደ 'visits' (ለ Location/IP ሰንጠረዥ)
+            supabase.table("visits").insert({
+                "location": location,
+                "ip": ip,
+                "device_type": platform
+            }).execute()
 
-            # 2. ዳታዎችን መሳብ
+            # ወደ 'visitor_insights' (ለግራፍ እና ለ Analytics ገጽ)
+            supabase.table("visitor_insights").insert({
+                "city_location": location,
+                "ip_address": ip,
+                "device_platform": platform,
+                "browser_language": language
+            }).execute()
+
+            # 2. የፖርትፎሊዮ ዳታዎችን መሳብ
             data["experiences"] = supabase.table("experience").select(
                 "*").order("id", desc=True).execute().data or []
             data["projects"] = supabase.table("projects").select(
@@ -72,29 +91,25 @@ def home():
             data["tech_bites"] = supabase.table(
                 "tech_bites").select("*").execute().data or []
 
-            # 3. አውቶማቲክ ስታቲስቲክስ (Automatic Stats)
-            # በእጅ ከሚገባው ይልቅ የሰንጠረዦቹን ብዛት በመቁጠር ቁጥሩን እዚህ ጋር እናዘጋጃለን
+            # 3. አውቶማቲክ ስታቲስቲክስ
             import datetime
-            start_year = 2023  # ስራ የጀመርክበትን አመት እዚህ ጋር አስተካክል
-            auto_exp = datetime.datetime.now().year - start_year
-
+            auto_exp = datetime.datetime.now().year - 2023
             data["stats"] = {
                 "exp_years": f"{auto_exp}+",
                 "projects_count": f"{len(data['projects'])}+",
                 "certs_count": f"{len(data['education_certs'])}+"
             }
 
-            # 4. About Me መረጃ
+            # 4. About Me
             about_res = supabase.table("about_me").select(
                 "*").eq("id", 1).execute()
             if about_res.data:
                 data["about"] = about_res.data[0]
 
         except Exception as e:
-            print(f"DB Error: {e}")
+            print(f"Home Page Error: {e}")
 
     return render_template('index.html', **data)
-# --- Admin Dashboard ---
 
 
 @app.route('/admin-habtie-2026')
@@ -102,42 +117,79 @@ def admin_dashboard():
     if not supabase:
         return "Supabase Connection Missing!"
 
-    # 1. ሁሉንም ዳታዎች ሰብስብ
-    visits_res = supabase.table("visits").select(
-        "*").order("created_at", desc=True).execute()
-    visits = visits_res.data if visits_res.data else []
+    try:
+        # 1. የቪዚተር መረጃዎችን ከ visitor_insights ማምጣት (ለግራፍ/Chart)
+        insights_res = supabase.table("visitor_insights").select(
+            "*").order("created_at", desc=True).execute()
+        insights_list = insights_res.data if insights_res.data else []
 
-    # የቪዚተሮቹን ብዛት እዚህ ጋር አስላ (ይህ ነው ለ 'count' የሚላከው)
-    visit_count = len(visits)
+        # 2. የቪዚተር መረጃዎችን ከ visits ማምጣት (ለ Dashboard ሰንጠረዥ)
+        visits_res = supabase.table("visits").select(
+            "*").order("created_at", desc=True).limit(15).execute()
+        visits_for_table = visits_res.data if visits_res.data else []
 
-    exps = supabase.table("experience").select(
-        "*").order("id", desc=True).execute().data
-    projs = supabase.table("projects").select(
-        "*").order("id", desc=True).execute().data
-    edu = supabase.table("education").select(
-        "*").order("id", desc=True).execute().data
-    certs = supabase.table("education_certs").select(
-        "*").order("id", desc=True).execute().data
-    servs = supabase.table("services").select("*").execute().data
-    stats = supabase.table("stats").select("*").eq("id", 1).execute().data
-    bites = supabase.table("tech_bites").select("*").execute().data
+        # 3. ለግራፍ የሚሆን የዲቫይስ ቆጠራ (Logic)
+        visit_count = len(insights_list)
+        mobile_count = sum(1 for v in insights_list if v.get('device_platform') and
+                           ('iPhone' in v['device_platform'] or 'Android' in v['device_platform']))
+        desktop_count = visit_count - mobile_count
 
-    about_res = supabase.table("about_me").select("*").eq("id", 1).execute()
-    about_data = about_res.data[0] if about_res.data else None
+        # 4. ሌሎች የዳሽቦርድ መረጃዎች
+        exps = supabase.table("experience").select(
+            "*").order("id", desc=True).execute().data
+        projs = supabase.table("projects").select(
+            "*").order("id", desc=True).execute().data
+        edu = supabase.table("education").select(
+            "*").order("id", desc=True).execute().data
+        certs = supabase.table("education_certs").select(
+            "*").order("id", desc=True).execute().data
+        servs = supabase.table("services").select("*").execute().data
+        stats = supabase.table("stats").select("*").eq("id", 1).execute().data
+        bites = supabase.table("tech_bites").select("*").execute().data
 
-    # 2. ለ template መረጃውን ላክ
-    return render_template('admin.html',
-                           visits=visits,
-                           experiences=exps,
-                           projects=projs,
-                           education=edu,
-                           certs=certs,
-                           services=servs,
-                           tech_bites=bites,
-                           current_stats=stats[0] if stats else None,
-                           about=about_data,
-                           count=visit_count)  # አሁን ቁጥሩ በትክክል ይሄዳል
-# --- 1. Update Stats & About (Upsert ተጨምሯል ✅) ---
+        about_data = supabase.table("about_me").select(
+            "*").eq("id", 1).execute().data
+        about_data = about_data[0] if about_data else None
+
+        return render_template('admin.html',
+                               visits=visits_for_table,
+                               experiences=exps,
+                               projects=projs,
+                               education=edu,
+                               certs=certs,
+                               services=servs,
+                               tech_bites=bites,
+                               current_stats=stats[0] if stats else None,
+                               about=about_data,
+                               count=visit_count,
+                               mobile=mobile_count,
+                               desktop=desktop_count)
+    except Exception as e:
+        print(f"Admin Dashboard Error: {e}")
+        return f"Error: {e}"
+
+
+@app.route('/admin-analytics')
+def visitor_analytics():
+    if not supabase:
+        return "Supabase Connection Error", 500
+    try:
+        res = supabase.table("visitor_insights").select(
+            "*").order("created_at", desc=True).execute()
+        all_visits = res.data if res.data else []
+
+        total_visits = len(all_visits)
+        mobile_count = sum(1 for v in all_visits if v.get('device_platform') and
+                           ('iphone' in str(v['device_platform']).lower() or 'android' in str(v['device_platform']).lower()))
+        desktop_count = total_visits - mobile_count
+
+        return render_template('visitor.html',
+                               total=total_visits,
+                               mobile=mobile_count,
+                               desktop=desktop_count,
+                               visits=all_visits[:15])
+    except Exception as e:
+        return f"Analytics Error: {e}"
 
 
 @app.route('/admin/update_stats', methods=['POST'])
@@ -169,31 +221,62 @@ def update_about():
 
 @app.route('/admin/add_<table_name>', methods=['POST'])
 def add_entry(table_name):
+    # 1. ዳታውን መቀበል
     data = request.form.to_dict()
-    target_table = table_name
 
-    # የሰንጠረዥ ስም ማስተካከያ
-    if table_name == "tech_bite":
+    # 2. የሰንጠረዥ ስም ማስተካከያ (Logic Mapping)
+    # 'add_services' ከሆነ 'services' ይሆናል
+    target_table = table_name.replace('add_', '')
+
+    # ስሞቹን በትክክል ማዛመድ
+    if target_table in ["tech_bits", "tech_bite", "tech_bits"]:
         target_table = "tech_bites"
-    elif table_name == "education" and request.form.get('type') == "Certificate":
+    elif target_table == "education" and data.get('type') == "Certificate":
         target_table = "education_certs"
+    elif target_table == "services" or target_table == "service":
+        target_table = "services"
+    elif target_table == "project":
+        target_table = "projects"
+    elif target_table == "experience":
+        target_table = "experience"
+
+    # ሌላ ካለ እዚህ ጋር ይቀጥላል...
 
     try:
-        # ዳታውን ማስገባት
+        # 3. ለ Supabase የማይመቹ ዳታዎችን ማጽዳት (ለምሳሌ ባዶ ID ካለ)
+        if 'id' in data and not data['id']:
+            del data['id']
+
+        # 4. ዳታውን ማስገባት
         supabase.table(target_table).insert(data).execute()
-        flash(f"New {target_table} added!", "success")
+        flash(f"በተሳካ ሁኔታ ወደ {target_table} ተጨምሯል!", "success")
+
     except Exception as e:
-        # ስህተት ቢኖር ሰርቨሩ እንዳይቆም
         print(f"Error adding to {target_table}: {e}")
-        flash(f"Error: {e}", "danger")
+        flash(f"ስህተት ተከስቷል፦ {e}", "danger")
 
     return redirect(url_for('admin_dashboard'))
 
 
 @app.route('/admin/delete/<table_name>/<int:id>')
 def delete_entry(table_name, id):
-    supabase.table(table_name).delete().eq("id", id).execute()
-    flash(f"Deleted from {table_name}!", "success")
+    # 1. የሰንጠረዥ ስሞችን ማስተካከል
+    table_name = table_name.replace('add_', '')
+
+    if table_name in ["tech_bits", "tech_bite", "service"]:  # 'service'ንም እዚህ ጨምረነዋል
+        table_name = "tech_bites" if "tech" in table_name else "services"
+
+    if table_name == "education":
+        table_name = "education_certs"
+
+    try:
+        # 2. ትክክለኛው የ Supabase ስራ (Indentation ተስተካክሏል)
+        supabase.table(table_name).delete().eq("id", id).execute()
+        flash(f"Deleted from {table_name}!", "success")
+    except Exception as e:
+        print(f"Error deleting: {e}")
+        flash(f"Error: {e}", "danger")
+
     return redirect(url_for('admin_dashboard'))
 # --- Edit Entry (መረጃውን ለማውጣት) ---
 
@@ -246,5 +329,8 @@ def send_message():
 
 
 if __name__ == '__main__':
+    # 'os' ሞጁል መጠራቱን እርግጠኛ ሁን (import os ከላይ መኖር አለበት)
+    import os
     port = int(os.environ.get("PORT", 5000))
+    # host='0.0.0.0' ስልኩም ሆነ ሌላ ኮምፒውተር በኔትወርክ እንዲያዩት ይፈቅዳል
     app.run(host='0.0.0.0', port=port, debug=True)

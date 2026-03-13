@@ -120,6 +120,7 @@
             color: white;
         }
     </style>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 </head>
 
 <body>
@@ -148,7 +149,12 @@
                 <button type="submit">Update Stats</button>
             </form>
         </div>
-
+        <div class="admin-card">
+            <h2><i class="fas fa-chart-pie"></i> Visitor Devices</h2>
+            <div style="width: 100%; height: 200px;">
+                <canvas id="visitorChart"></canvas>
+            </div>
+        </div>
         <div class="admin-card">
             <h2><i class="fas fa-user-edit"></i> About Me</h2>
             <form action="/admin/update_about" method="POST">
@@ -201,15 +207,33 @@
         </div>
 
         <div class="admin-card">
-            <h2><i class="fas fa-code"></i> Projects</h2>
-            <form action="/admin/add_projects" method="POST">
-                <input type="text" name="name" placeholder="Project Name" required>
-                <input type="text" name="tech_stack" placeholder="Tech Stack (e.g. Flutter, Supabase)">
-                <input type="text" name="link" placeholder="GitHub/Live Link">
-                <input type="text" name="image_url" placeholder="Project Image URL">
-                <textarea name="description" placeholder="Project description..."></textarea>
-                <button type="submit">Add Project</button>
-            </form>
+            <div class="admin-card">
+                <h2><i class="fas fa-plus-circle"></i> Add New Project</h2>
+                <form action="/admin/add_projects" method="POST">
+                    <input type="text" name="name" placeholder="Project Name" required>
+
+                    <input type="text" name="tech_stack" placeholder="Tech Stack (e.g. Flutter, Supabase)">
+                    <input type="text" name="link" placeholder="GitHub/Live Link">
+
+                    <div style="margin-top: 10px; border-bottom: 1px solid #444; padding-bottom: 10px;">
+                        <label style="font-size: 0.8rem; color: var(--accent);">Main Image (Required)</label>
+                        <input type="text" name="image_url" placeholder="Main Project Image URL" required>
+                    </div>
+
+                    <div class="extra-images" style="margin-top: 15px;">
+                        <label style="font-size: 0.8rem; color: #888;">Additional Gallery Images (Optional)</label>
+                        {% for i in range(2, 13) %}
+                        <input type="text" name="image_url{{ i }}" placeholder="Image URL {{ i }} (Optional)"
+                            style="margin-bottom: 5px;">
+                        {% endfor %}
+                    </div>
+
+                    <textarea name="description" placeholder="Project description..."
+                        style="margin-top: 15px;"></textarea>
+
+                    <button type="submit" class="save-btn">Add Project</button>
+                </form>
+            </div>
             <div class="table-container">
                 <table>
                     {% for proj in projects %}
@@ -266,15 +290,32 @@
                 </table>
             </div>
         </div>
-
         <div class="admin-card">
             <h2><i class="fas fa-concierge-bell"></i> Services</h2>
-            <form action="/admin/add_service" method="POST">
+            <form action="/admin/add_services" method="POST">
                 <input type="text" name="title" placeholder="Service Title" required>
-                <input type="text" name="icon" placeholder="FontAwesome Icon (e.g. fas fa-mobile)">
+                <input type="text" name="icon" placeholder="FontAwesome Icon">
                 <textarea name="description" placeholder="Service description..."></textarea>
                 <button type="submit">Add Service</button>
             </form>
+            <div class="table-container">
+                <table>
+                    {% for srv in services %} <tr>
+                        <td>{{ srv.title }}</td>
+                        <td>
+                            <a href="/admin/edit/services/{{ srv.id }}"
+                                style="color: var(--primary); margin-right: 15px;">
+                                <i class="fas fa-edit"></i>
+                            </a>
+                            <a href="/admin/delete/services/{{ srv.id }}" style="color: #ff4444;"
+                                onclick="return confirm('እርግጠኛ ነህ ይጥፋ?')">
+                                <i class="fas fa-trash"></i>
+                            </a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </table>
+            </div>
         </div>
 
         <div class="admin-card">
@@ -285,32 +326,83 @@
                 <textarea name="content" placeholder="Bite content..."></textarea>
                 <button type="submit">Add Tech Bite</button>
             </form>
-        </div>
-    </div>
-    <div class="admin-card" style="grid-column: 1 / -1;">
-        <h2><i class="fas fa-eye"></i> Recent Visitors</h2>
-        <div style="overflow-x: auto;">
-            <table>
-                <thead>
-                    <tr>
-                        <th>Time</th>
-                        <th>Location</th>
-                        <th>IP</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    {% for visit in visits %}
-                    <tr>
-                        <td>{{ visit.created_at }}</td>
-                        <td>{{ visit.location }}</td>
-                        <td><code>{{ visit.ip }}</code></td>
+            <div class="table-container">
+                <table>
+                    {% for bite in tech_bites %} <tr>
+                        <td>{{ bite.title }} ({{ bite.category }})</td>
+                        <td>
+                            <a href="/admin/edit/tech_bites/{{ bite.id }}"
+                                style="color: var(--primary); margin-right: 15px;">
+                                <i class="fas fa-edit"></i>
+                            </a>
+                            <a href="/admin/delete/tech_bites/{{ bite.id }}" style="color: #ff4444;"
+                                onclick="return confirm('እርግጠኛ ነህ?')">
+                                <i class="fas fa-trash"></i>
+                            </a>
+                        </td>
                     </tr>
                     {% endfor %}
-                </tbody>
-            </table>
+                </table>
+            </div>
+        </div>
+
+        <div class="admin-card" style="grid-column: 1 / -1;">
+            <h2><i class="fas fa-eye"></i> Recent Visitors</h2>
+            <div style="overflow-x: auto;">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Time</th>
+                            <th>Location</th>
+                            <th>IP</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for visit in visits %}
+                        <tr>
+                            <td>{{ visit.created_at[:16].replace('T', ' ') if visit.created_at else '-' }}</td>
+                            <td>{{ visit.location or 'Unknown' }}</td>
+                            <td><code>{{ visit.ip or '-' }}</code></td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
         </div>
     </div>
-    </div>
+    <script>
+        // Flask የሚልካቸውን ቁጥሮች ወደ JavaScript ተለዋዋጭ መቀየር (ስህተቱን ለመከላከል)
+        const mCount = Number('{{ mobile }}') || 0;
+        const dCount = Number('{{ desktop }}') || 0;
+
+        const canvasElement = document.getElementById('visitorChart');
+
+        if (canvasElement) {
+            const ctx = canvasElement.getContext('2d');
+            new Chart(ctx, {
+                type: 'pie', // ወይም 'doughnut'
+                data: {
+                    labels: ['Mobile', 'Desktop'],
+                    datasets: [{
+                        data: [mCount, dCount], // እዚህ ጋር ተለዋዋጮቹን ተጠቀም
+                        backgroundColor: ['#38bdf8', '#1e293b'],
+                        borderColor: '#334155',
+                        borderWidth: 2
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: { color: 'white', font: { size: 12 } }
+                        }
+                    }
+                }
+            });
+        }
+    </script>
 </body>
 
 </html>

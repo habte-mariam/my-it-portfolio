@@ -28,15 +28,20 @@
             <a href="#contact">Contact</a>
         </div>
     </nav>
-
-    {% with messages = get_flashed_messages(with_categories=true) %}
+    {% with messages = get_flashed_messages() %}
     {% if messages %}
-    {% for category, message in messages %}
-    <div class="flash-msg">{{ message }}</div>
+    {% for message in messages %}
+    <div class="flash-msg">
+        <div class="flash-msg-content">
+            <p>{{ message }}</p>
+            <div class="flash-progress-container">
+                <div class="flash-progress-bar" id="flashBar"></div>
+            </div>
+        </div>
+    </div>
     {% endfor %}
     {% endif %}
     {% endwith %}
-
     <header class="hero" id="home">
         <div class="hero-content">
             <div class="image-wrapper">
@@ -186,8 +191,24 @@
                 {% for project in projects %}
                 <div class="project-item">
                     <div class="project-img-wrapper">
-                        <img src="{{ project.image_url or url_for('static', filename='default-project.jpg') }}"
-                            alt="{{ project.name }}" class="project-img">
+                        <div class="project-slider" id="slider-{{ project.id }}">
+                            <img src="{{ project.image_url or url_for('static', filename='default-project.jpg') }}"
+                                class="project-img active">
+
+                            {% for i in range(2, 13) %}
+                            {% set col_name = 'image_url' ~ i %}
+                            {% if project[col_name] %}
+                            <img src="{{ project[col_name] }}" class="project-img">
+                            {% endif %}
+                            {% endfor %}
+                        </div>
+
+                        {% if project.image_url2 %}
+                        <div class="slider-controls">
+                            <button onclick="moveSlider('{{ project.id }}', -1)" class="prev-btn">❮</button>
+                            <button onclick="moveSlider('{{ project.id }}', 1)" class="next-btn">❯</button>
+                        </div>
+                        {% endif %}
                     </div>
                     <div class="project-info">
                         <h4>{{ project.name }}</h4>
@@ -291,6 +312,44 @@
             });
         }
     </script>
+    <script>// 1. ስላይደሩን በእጅ ለመቀየር
+        function moveSlider(projectId, direction) {
+            const slider = document.getElementById('slider-' + projectId);
+            if (!slider) return;
+            const images = slider.getElementsByClassName('project-img');
+            let activeIndex = 0;
+
+            for (let i = 0; i < images.length; i++) {
+                if (images[i].classList.contains('active')) {
+                    activeIndex = i;
+                    images[i].classList.remove('active');
+                    break;
+                }
+            }
+
+            let nextIndex = (activeIndex + direction + images.length) % images.length;
+            images[nextIndex].classList.add('active');
+        }
+
+        // 2. በየ 5 ሰከንዱ በራሱ እንዲቀያየር (Auto-play)
+        document.addEventListener('DOMContentLoaded', () => {
+            const allSliders = document.querySelectorAll('.project-slider');
+
+            allSliders.forEach(slider => {
+                const images = slider.getElementsByClassName('project-img');
+                if (images.length > 1) {
+                    const projectId = slider.id.replace('slider-', '');
+                    // በየ 5000 ሚሊ ሰከንድ (5 ሰከንድ) ይቀየራል
+                    setInterval(() => {
+                        moveSlider(projectId, 1);
+                    }, 5000);
+                }
+            });
+        });
+    </script>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/analytics.css') }}">
+
+    <script src="{{ url_for('static', filename='js/visitor_analytics.js') }}"></script>
 </body>
 
 </html>
