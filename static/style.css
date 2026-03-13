@@ -1014,6 +1014,15 @@ nav {
     display: block !important;
 }
 
+.project-slider {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
 /* --- Footer --- */
 footer {
     text-align: center;
