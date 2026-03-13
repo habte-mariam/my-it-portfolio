@@ -46,70 +46,62 @@ def get_user_location():
         pass
     return "Unknown Location", user_ip
 
-# --- Home Page ---
-
 
 @app.route('/')
 def home():
-    # 1. የቪዚተር አካባቢን እና IP ማግኘት
-    # ካለህ ተጠቀም፣ ካልሆነ ግን helper functionህ መሆኑን አረጋግጥ
-
     location, ip = get_user_location()
 
-    # 2. የቪዚተር መሣሪያ መረጃን ማዘጋጀት
     platform = request.user_agent.platform or "Unknown"
     browser = request.user_agent.browser or "Unknown"
     language = request.accept_languages.best or "en"
 
-    # ዳታ የምንሰበስብበት መዋቅር
+    # መጀመሪያ cv_url ባዶ እንዳይሆን default እሴት እንስጠው
     data = {
         "experiences": [], "projects": [], "education": [],
         "education_certs": [], "services": [], "stats": {},
-        "about": {}, "tech_bites": [], "cv_url": "#"  # cv_url እዚህ ተጨምሯል
+        "about": {}, "tech_bites": [],
+        "cv_url": "#"
     }
 
     if supabase:
         try:
-            # --- ሀ. የጎብኚ መረጃን መመዝገብ (Analytics) ---
-            # ወደ 'visits' ሰንጠረዥ
-            supabase.table("visits").insert({
-                "location": location,
-                "ip": ip,
-                "device_type": platform
-            }).execute()
-
-            # ወደ 'visitor_insights' ሰንጠረዥ
-            supabase.table("visitor_insights").insert({
-                "city_location": location,
-                "ip_address": ip,
-                "device_platform": platform,
-                "browser_language": language
-            }).execute()
-
-            # --- ለ. የ Resume URL ከ Supabase ማምጣት (አዲሱ ክፍል) ---
+            # 1. መጀመሪያ CV URLን እናምጣ (ይህ ወሳኝ ነው)
             from cv_manager import get_cv_url
-            data["cv_url"] = get_cv_url()
+            fetched_url = get_cv_url()
 
-            # --- ሐ. የፖርትፎሊዮ ይዘቶችን መሳብ ---
+            # URL ከመጣ እና "#" ካልሆነ ብቻ ዳታው ውስጥ እንክተተው
+            if fetched_url and fetched_url != "#":
+                data["cv_url"] = fetched_url
+                print(f"✅ Success: CV URL found -> {fetched_url}")
+            else:
+                print("⚠️ Warning: CV URL is empty in Database")
+
+            # 2. Analytics (ከተቻለ)
+            try:
+                supabase.table("visits").insert(
+                    {"location": location, "ip": ip, "device_type": platform}).execute()
+                supabase.table("visitor_insights").insert({
+                    "city_location": location, "ip_address": ip,
+                    "device_platform": platform, "browser_language": language
+                }).execute()
+            except Exception as e:
+                print(f"Analytics Error: {e}")
+
+            # 3. የፖርትፎሊዮ ዳታዎችን መሳብ
             data["experiences"] = supabase.table("experience").select(
                 "*").order("id", desc=True).execute().data or []
-
             data["projects"] = supabase.table("projects").select(
                 "*").order("id", desc=True).execute().data or []
-
             data["education"] = supabase.table("education").select(
                 "*").order("id", desc=True).execute().data or []
-
             data["education_certs"] = supabase.table("education_certs").select(
                 "*").order("id", desc=True).execute().data or []
-
             data["services"] = supabase.table(
                 "services").select("*").execute().data or []
-
             data["tech_bites"] = supabase.table(
                 "tech_bites").select("*").execute().data or []
 
-            # --- መ. አውቶማቲክ ስታቲስቲክስ መስራት ---
+            # 4. Stats & About
             import datetime
             auto_exp = datetime.datetime.now().year - 2023
             data["stats"] = {
@@ -117,17 +109,14 @@ def home():
                 "projects_count": f"{len(data['projects'])}+",
                 "certs_count": f"{len(data['education_certs'])}+"
             }
-
-            # --- ሠ. About Me መረጃ ማምጣት ---
             about_res = supabase.table("about_me").select(
                 "*").eq("id", 1).execute()
             if about_res.data:
                 data["about"] = about_res.data[0]
 
         except Exception as e:
-            print(f"Home Page Error: {e}")
+            print(f"🔴 Home Page Major Error: {e}")
 
-    # ሁሉንም ዳታ ለ index.html መላክ
     return render_template('index.html', **data)
 
 

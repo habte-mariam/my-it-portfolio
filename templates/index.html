@@ -13,7 +13,7 @@
 <body>
 
     <canvas id="particleCanvas"></canvas>
-    <a href="{{ cv_url }}" target="_blank" download class="floating-cv">
+    <a href="{{ cv_url }}" target="_blank" class="floating-cv">
         <i class="fas fa-file-pdf"></i> Resume
     </a>
     <nav>
@@ -21,72 +21,25 @@
             <span class="logo-accent">Welcome to</span>
             Habtie Tesfaw
             <span class="logo-accent">Portfolio</span>
-            <style>
-                .logo {
-                    display: flex;
-                    align-items: center;
-                    gap: 10px;
-                    font-size: 1.5rem;
-                    font-weight: 800;
-                    font-family: 'Times New Roman', Times, serif;
-                    color: #ffffff;
-                    text-transform: uppercase;
-                    letter-spacing: 2px;
-                    /* ፊደላቱ ትንሽ እንዲራራቁ */
-                    cursor: pointer;
-                    transition: all 0.4s ease;
-                    animation: sideFloating 4s ease-in-out infinite;
-                }
-
-                /* ፊደላቱ ላይ ማውዝ ሲያርፍ የሚሆን ነገር */
-                .logo:hover {
-                    letter-spacing: 5px;
-                    /* ፊደላቱ ተያይዘው ይለጠጣሉ */
-                    color: #22d3ee;
-                    /* ቀለሙ ወደ ሰማያዊ ይቀየራል */
-                    text-shadow: 0 0 15px #22d3ee, 0 0 30px #0ea5e9;
-                    /* ደማቅ ብርሃን */
-                    transform: scale(1.05) translateX(10px);
-                }
-
-                .logo-accent {
-                    background: linear-gradient(90deg, #22d3ee, #ffffff, #22d3ee);
-                    background-size: 200% auto;
-                    -webkit-background-clip: text;
-                    background-clip: text;
-                    -webkit-text-fill-color: transparent;
-                    font-weight: 900;
-                    /* በፊደላቱ ላይ የብርሃን ሞገድ እንዲያልፍ */
-                    animation: textShine 3s linear infinite;
-                }
-
-                /* የብርሃን ሞገድ አኒሜሽን */
-                @keyframes textShine {
-                    to {
-                        background-position: 200% center;
-                    }
-                }
-
-                /* ከግራ ወደ ቀኝ መንሳፈፍ */
-                @keyframes sideFloating {
-
-                    0%,
-                    100% {
-                        transform: translateX(0);
-                    }
-
-                    50% {
-                        transform: translateX(12px);
-                    }
-                }
-            </style>
         </div>
+
         <div class="nav-links">
             <a href="#home">Home</a>
             <a href="#about">About</a>
             <a href="#experience">Experience</a>
             <a href="#projects">Projects</a>
             <a href="#contact">Contact</a>
+        </div>
+
+        <div class="menu-btn" onclick="toggleMenu()">
+            <i class="fas fa-bars"></i>
+        </div>
+
+        <div class="mobile-menu" id="mobileMenu">
+            <a href="#home" onclick="toggleMenu()">Home</a>
+            <a href="#about" onclick="toggleMenu()">About</a>
+            <a href="#projects" onclick="toggleMenu()">Projects</a>
+            <a href="#contact" onclick="toggleMenu()">Contact</a>
         </div>
     </nav>
     {% with messages = get_flashed_messages() %}
@@ -284,7 +237,7 @@
                 </div>
                 {% endfor %}
             </div>
-            </section>>
+            </section>
             <section class="card dynamic-card" id="contact">
                 <h2><i class="fas fa-paper-plane"></i> Contact Me</h2>
 
