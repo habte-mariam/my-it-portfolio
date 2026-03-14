@@ -14,26 +14,14 @@
 
     <canvas id="particleCanvas"></canvas>
     {% if cv_url and cv_url != "" %}
-    <a href="{{ cv_url }}" target="_blank" class="floating-cv">
-        <i class="fas fa-file-pdf"></i> Resume
+    <a href="{{ cv_url }}" download class="floating-cv">
+        <i class="fas fa-file-pdf"></i> Download CV
     </a>
     {% else %}
-    <a href="javascript:void(0)" onclick="showCvUpdateMessage()" class="floating-cv"
-        style="background: linear-gradient(135deg, #475569, #1e293b);">
+    <a href="javascript:void(0)" onclick="showCvUpdateMessage()" class="floating-cv">
         <i class="fas fa-clock"></i> Resume Update
     </a>
     {% endif %}
-
-    <div id="cv-popup" class="cv-modal">
-        <div class="cv-modal-content">
-            <span class="close-btn" onclick="closeCvPopup()">&times;</span>
-            <div class="modal-icon"><i class="fas fa-hourglass-half"></i></div>
-            <h3>CV Under Update</h3>
-            <p>I'm currently updating my resume with my latest projects. It will be available for download very soon!
-            </p>
-            <p class="direct-contact">In the meantime, let's connect directly via email!</p>
-        </div>
-    </div>
     <nav>
         <a href="/" class="logo">
             <div class="logo-content">

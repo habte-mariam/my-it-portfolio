@@ -143,6 +143,21 @@ def admin_delete_cv():
     return redirect(url_for('admin_dashboard'))
 
 
+@app.route('/')
+def index():
+    # ከ Supabase የ 'cv_metadata' ቴብልን እናነባለን
+    # id = 1 የሆነውን ብቻ ነው የምንፈልገው
+    response = supabase.table('cv_metadata').select(
+        'file_url').eq('id', 1).execute()
+
+    cv_url = None
+    if response.data:
+        cv_url = response.data[0].get('file_url')
+
+    # ለ HTML ፋይሉ cv_url የሚለውን ዳታ እንልካለን
+    return render_template('index.html', cv_url=cv_url)
+
+
 @app.route('/admin-habtie-2026')
 def admin_dashboard():
     if not supabase:

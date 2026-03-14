@@ -1,36 +1,17 @@
 /* Habtie Tesfaw - Modern Custom Alerts, Background & Security Logic 2026 */
-function showCvUpdateMessage() {
+window.showCvUpdateMessage = function () {
     const modal = document.getElementById('cv-popup');
     if (modal) {
-        modal.style.display = 'block';
+        modal.classList.add('active');
     }
-}
-
-// ፖፓፑን ለመዝጋት (የ 'X' ምልክቷን ስትነካ)
-function closeCvPopup() {
-    const modal = document.getElementById('cv-popup');
-    if (modal) {
-        modal.style.display = 'none';
-    }
-}
-// እነዚህ ፋንክሽኖች ከላይ (Global) መሆን አለባቸው HTML ላይ onclick እንዲሰሩ
-console.log("Script.js loaded successfully!");
-function showCvUpdateMessage() {
-    console.log("Button clicked!"); // ይህ በ F12 Console ላይ መታየት አለበት
-    const modal = document.getElementById('cv-popup');
-    if (modal) {
-        modal.style.display = 'flex'; // 'block' የነበረውን ወደ 'flex' ቀይረው
-        modal.style.zIndex = '10001';
-    } else {
-        alert("CV is currently being updated!"); // Modal ካልተገኘ ይሄ ይመጣል
-    }
-}
+};
 
 window.closeCvPopup = function () {
     const modal = document.getElementById('cv-popup');
-    if (modal) modal.style.display = 'none';
+    if (modal) {
+        modal.classList.remove('active');
+    }
 };
-
 document.addEventListener('DOMContentLoaded', () => {
 
     // -// --- 1. Modern 3D Tech Background (Floating Particles) ---
