@@ -13,20 +13,39 @@
 <body>
 
     <canvas id="particleCanvas"></canvas>
+    {% if cv_url and cv_url != "" %}
     <a href="{{ cv_url }}" target="_blank" class="floating-cv">
         <i class="fas fa-file-pdf"></i> Resume
     </a>
-    <nav>
-        <div class="logo">
-            <span class="logo-accent">Welcome to</span>
-            Habtie Tesfaw
-            <span class="logo-accent">Portfolio</span>
+    {% else %}
+    <a href="javascript:void(0)" onclick="showCvUpdateMessage()" class="floating-cv"
+        style="background: linear-gradient(135deg, #475569, #1e293b);">
+        <i class="fas fa-clock"></i> Resume Update
+    </a>
+    {% endif %}
+
+    <div id="cv-popup" class="cv-modal">
+        <div class="cv-modal-content">
+            <span class="close-btn" onclick="closeCvPopup()">&times;</span>
+            <div class="modal-icon"><i class="fas fa-hourglass-half"></i></div>
+            <h3>CV Under Update</h3>
+            <p>I'm currently updating my resume with my latest projects. It will be available for download very soon!
+            </p>
+            <p class="direct-contact">In the meantime, let's connect directly via email!</p>
         </div>
+    </div>
+    <nav>
+        <a href="/" class="logo">
+            <div class="logo-content">
+                <span class="logo-accent">Welcome to</span>
+                <span class="logo-main">Habtie Tesfaw</span>
+                <span class="logo-portfolio">Portfolio</span>
+            </div>
+        </a>
 
         <div class="nav-links">
             <a href="#home">Home</a>
             <a href="#about">About</a>
-            <a href="#experience">Experience</a>
             <a href="#projects">Projects</a>
             <a href="#contact">Contact</a>
         </div>
@@ -34,7 +53,6 @@
         <div class="menu-btn" onclick="toggleMenu()">
             <i class="fas fa-bars"></i>
         </div>
-
         <div class="mobile-menu" id="mobileMenu">
             <a href="#home" onclick="toggleMenu()">Home</a>
             <a href="#about" onclick="toggleMenu()">About</a>
@@ -198,7 +216,7 @@
                 {% endfor %}
             </div>
         </section>
-        < <section class="card dynamic-card" id="projects">
+        <section class="card dynamic-card" id="projects">
             <h2><i class="fas fa-lightbulb"></i> Projects </h2>
             <div class="project-grid">
                 {% for project in projects %}
@@ -237,49 +255,48 @@
                 </div>
                 {% endfor %}
             </div>
-            </section>
-            <section class="card dynamic-card" id="contact">
-                <h2><i class="fas fa-paper-plane"></i> Contact Me</h2>
+        </section>
+        <section class="card dynamic-card" id="contact">
+            <h2><i class="fas fa-paper-plane"></i> Contact Me</h2>
 
-                <div class="btn-group">
-                    <a href="https://github.com/habte-mariam" class="btn btn-github" target="_blank">
-                        <i class="fab fa-github"></i> GitHub
-                    </a>
-                    <a href="https://www.linkedin.com/in/habtie-tesfaw-80a271312" class="btn btn-linkedin"
-                        target="_blank">
-                        <i class="fab fa-linkedin"></i> LinkedIn
-                    </a>
-                    <a href="https://t.me/hab7tech" class="btn btn-telegram" target="_blank">
-                        <i class="fab fa-telegram"></i> Telegram
-                    </a>
-                    <a href="tel:+251938649925" class="btn btn-call">
-                        <i class="fas fa-phone"></i> Call
-                    </a>
+            <div class="btn-group">
+                <a href="https://github.com/habte-mariam" class="btn btn-github" target="_blank">
+                    <i class="fab fa-github"></i> GitHub
+                </a>
+                <a href="https://www.linkedin.com/in/habtie-tesfaw-80a271312" class="btn btn-linkedin" target="_blank">
+                    <i class="fab fa-linkedin"></i> LinkedIn
+                </a>
+                <a href="https://t.me/hab7tech" class="btn btn-telegram" target="_blank">
+                    <i class="fab fa-telegram"></i> Telegram
+                </a>
+                <a href="tel:+251938649925" class="btn btn-call">
+                    <i class="fas fa-phone"></i> Call
+                </a>
+            </div>
+
+            <form action="{{ url_for('send_message') }}" method="POST" id="contact-form">
+                <p style="margin-bottom: 20px; color: var(--text-muted); font-size: 0.9rem;">
+                    Or send me a message directly here! (ወይም መልዕክት በዚህ ቅጽ ላይ ይላኩልኝ! )
+                </p>
+
+                <div class="input-group">
+                    <input type="text" name="name" id="name" required placeholder=" ">
+                    <label for="name">Your Full Name</label>
                 </div>
 
-                <form action="{{ url_for('send_message') }}" method="POST" id="contact-form">
-                    <p style="margin-bottom: 20px; color: var(--text-muted); font-size: 0.9rem;">
-                        Or send me a message directly here! (ወይም መልዕክት በዚህ ቅጽ ላይ ይላኩልኝ! )
-                    </p>
+                <div class="input-group">
+                    <input type="email" name="email" id="email" required placeholder=" ">
+                    <label for="email">Email Address</label>
+                </div>
 
-                    <div class="input-group">
-                        <input type="text" name="name" id="name" required placeholder=" ">
-                        <label for="name">Your Full Name</label>
-                    </div>
+                <div class="input-group">
+                    <textarea name="message" id="message" rows="4" required placeholder=" "></textarea>
+                    <label for="message">Message Detail (መልዕክት እዚህ ይጻፉ)</label>
+                </div>
 
-                    <div class="input-group">
-                        <input type="email" name="email" id="email" required placeholder=" ">
-                        <label for="email">Email Address</label>
-                    </div>
-
-                    <div class="input-group">
-                        <textarea name="message" id="message" rows="4" required placeholder=" "></textarea>
-                        <label for="message">Message Detail (መልዕክት እዚህ ይጻፉ)</label>
-                    </div>
-
-                    <button type="submit" class="btn btn-primary">Send Message</button>
-                </form>
-            </section>
+                <button type="submit" class="btn btn-primary">Send Message</button>
+            </form>
+        </section>
     </main>
 
     <div id="customAlert" class="custom-alert">
@@ -326,32 +343,48 @@
             });
         }
     </script>
-    <script>// 1. ስላይደሩን በእጅ ለመቀየር
+    <script>
+        let sliderStates = {};
+
         function moveSlider(projectId, direction) {
-            const slider = document.getElementById('slider-' + projectId);
-            if (!slider) return;
+            const slider = document.getElementById(`slider-${projectId}`);
+            const images = slider.querySelectorAll('.project-img');
 
-            const images = slider.getElementsByClassName('project-img');
-            if (images.length <= 1) return; // ፎቶው አንድ ብቻ ከሆነ አይቀይርም
+            // የአሁኑን ኢንዴክስ ፈልግ
+            if (!sliderStates[projectId]) sliderStates[projectId] = 0;
 
-            let activeIndex = 0;
+            images[sliderStates[projectId]].classList.remove('active');
 
-            // አክቲቭ የሆነውን መፈለግ እና ሁሉንም ማጽዳት
-            for (let i = 0; i < images.length; i++) {
-                if (images[i].classList.contains('active')) {
-                    activeIndex = i;
-                }
-                images[i].classList.remove('active'); // ሁሉንም አጽዳ
-            }
+            sliderStates[projectId] += direction;
 
-            let nextIndex = (activeIndex + direction + images.length) % images.length;
-            images[nextIndex].classList.add('active');
+            // ወደ ኋላ ወይም ወደ ፊት ሲያልቅ መጀመሪያ እንዲመለስ
+            if (sliderStates[projectId] >= images.length) sliderStates[projectId] = 0;
+            if (sliderStates[projectId] < 0) sliderStates[projectId] = images.length - 1;
+
+            images[sliderStates[projectId]].classList.add('active');
         }
+
+        // በየ 5 ሰከንዱ ራሱ እንዲቀየር (Optional)
+        document.addEventListener('DOMContentLoaded', () => {
+            const allSliders = document.querySelectorAll('.project-slider');
+            allSliders.forEach(slider => {
+                const id = slider.id.split('-')[1];
+                setInterval(() => moveSlider(id, 1), 5000);
+            });
+        });
+    </script>
+    <script>
+        function toggleMenu() {
+            const menu = document.getElementById('mobileMenu');
+            // እዚህ ጋር 'show' የሚለው ከ CSS .mobile-menu.show ጋር አንድ መሆን አለበት
+            menu.classList.toggle('show');
+        }   
     </script>
     <link rel="stylesheet" href="{{ url_for('static', filename='css/analytics.css') }}">
-
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
     <script src="{{ url_for('static', filename='js/visitor_analytics.js') }}"></script>
     <script defer src="/_vercel/insights/script.js"></script>
+
 </body>
 
 </html>

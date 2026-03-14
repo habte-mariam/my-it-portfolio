@@ -1,4 +1,36 @@
 /* Habtie Tesfaw - Modern Custom Alerts, Background & Security Logic 2026 */
+function showCvUpdateMessage() {
+    const modal = document.getElementById('cv-popup');
+    if (modal) {
+        modal.style.display = 'block';
+    }
+}
+
+// ፖፓፑን ለመዝጋት (የ 'X' ምልክቷን ስትነካ)
+function closeCvPopup() {
+    const modal = document.getElementById('cv-popup');
+    if (modal) {
+        modal.style.display = 'none';
+    }
+}
+// እነዚህ ፋንክሽኖች ከላይ (Global) መሆን አለባቸው HTML ላይ onclick እንዲሰሩ
+console.log("Script.js loaded successfully!");
+function showCvUpdateMessage() {
+    console.log("Button clicked!"); // ይህ በ F12 Console ላይ መታየት አለበት
+    const modal = document.getElementById('cv-popup');
+    if (modal) {
+        modal.style.display = 'flex'; // 'block' የነበረውን ወደ 'flex' ቀይረው
+        modal.style.zIndex = '10001';
+    } else {
+        alert("CV is currently being updated!"); // Modal ካልተገኘ ይሄ ይመጣል
+    }
+}
+
+window.closeCvPopup = function () {
+    const modal = document.getElementById('cv-popup');
+    if (modal) modal.style.display = 'none';
+};
+
 document.addEventListener('DOMContentLoaded', () => {
 
     // -// --- 1. Modern 3D Tech Background (Floating Particles) ---
@@ -314,6 +346,11 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // --- 8. Auto-Greeting ---
     const hour = new Date().getHours();
-    let greeting = hour < 12 ? "መልካም ጠዋት!" : hour < 18 ? "መልካም ከሰዓት!" : "መልካም ምሽት!";
-    console.log(`${greeting} ወደ ሀብቴ ፖርትፎሊዮ እንኳን መጡ!`);
+    let greeting = hour < 12 ? "Good Morning!" : hour < 18 ? "Good Afternoon!" : "Good Evening!";
+    console.log(`${greeting} Welcome to Habtie Tesfaw's Portfolio!`);
+    window.addEventListener('click', (e) => {
+        const modal = document.getElementById('cv-popup');
+        if (e.target == modal) modal.style.display = "none";
+    });
+
 });
