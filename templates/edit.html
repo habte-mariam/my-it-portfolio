@@ -1,45 +1,68 @@
 <!DOCTYPE html>
-<html>
+<html lang="am">
 
 <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Edit {{ table_name }}</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
     <style>
         body {
             background: #0f172a;
             color: white;
-            font-family: sans-serif;
-            padding: 40px;
+            font-family: 'Inter', sans-serif;
+            padding: 30px 15px;
+            margin: 0;
         }
 
         .edit-container {
-            max-width: 500px;
+            max-width: 520px;
             margin: 0 auto;
             background: #1e293b;
             padding: 30px;
-            border-radius: 15px;
+            border-radius: 16px;
+            border: 1px solid rgba(56, 189, 248, 0.25);
+        }
+
+        h2 {
+            color: #38bdf8;
+            margin-top: 0;
+            border-bottom: 1px solid #334155;
+            padding-bottom: 10px;
+        }
+
+        label {
+            display: block;
+            margin-top: 12px;
+            font-size: 0.85rem;
+            color: #38bdf8;
+            font-weight: 600;
         }
 
         input,
         textarea {
             width: 100%;
-            padding: 10px;
-            margin: 10px 0;
+            padding: 10px 12px;
+            margin: 6px 0 10px;
             background: #0f172a;
             border: 1px solid #334155;
             color: white;
-            border-radius: 5px;
+            border-radius: 8px;
+            box-sizing: border-box;
+            font-family: inherit;
         }
 
         button {
             background: #38bdf8;
             color: #0f172a;
             border: none;
-            padding: 10px 20px;
-            border-radius: 5px;
+            padding: 12px 20px;
+            border-radius: 8px;
             font-weight: bold;
             cursor: pointer;
             width: 100%;
+            margin-top: 15px;
+            font-size: 1rem;
         }
 
         .back-link {
@@ -48,6 +71,7 @@
             color: #94a3b8;
             text-decoration: none;
             text-align: center;
+            font-size: 0.9rem;
         }
     </style>
 </head>
@@ -58,17 +82,18 @@
         <form action="/admin/save/{{ table_name }}/{{ item.id }}" method="POST">
             {% for key, value in item.items() %}
             {% if key != 'id' and key != 'created_at' %}
-            <label style="font-size: 0.8rem; color: #38bdf8;">{{ key | capitalize }}</label>
-            {% if value|length > 100 %}
-            <textarea name="{{ key }}" rows="5">{{ value }}</textarea>
+            <label>{{ key | replace('_', ' ') | capitalize }}</label>
+            {% set clean_val = value if value is not none else '' %}
+            {% if clean_val|string|length > 100 %}
+            <textarea name="{{ key }}" rows="5">{{ clean_val }}</textarea>
             {% else %}
-            <input type="text" name="{{ key }}" value="{{ value }}">
+            <input type="text" name="{{ key }}" value="{{ clean_val }}">
             {% endif %}
             {% endif %}
             {% endfor %}
-            <button type="submit">Save Changes</button>
+            <button type="submit"><i class="fas fa-save"></i> Save Changes</button>
         </form>
-        <a href="/admin-habtie-2026" class="back-link">Cancel and Go Back</a>
+        <a href="/admin-habtie-2026" class="back-link">← Cancel and Go Back</a>
     </div>
 </body>
 
