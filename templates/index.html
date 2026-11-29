@@ -203,6 +203,11 @@
             <div class="project-grid">
                 {% for item in education %}
                 <div class="project-item">
+                    {% if item.image_url %}
+                    <div class="project-img-wrapper">
+                        <img src="{{ item.image_url }}" alt="{{ item.title }}" class="project-img active">
+                    </div>
+                    {% endif %}
                     <div class="project-info">
                         <h4>{{ item.title }}</h4>
                         <p class="project-tag">{{ item.institution }} | {{ item.year }}</p>
@@ -212,6 +217,11 @@
                 {% endfor %}
                 {% for item in education_certs %}
                 <div class="project-item">
+                    {% if item.image_url %}
+                    <div class="project-img-wrapper">
+                        <img src="{{ item.image_url }}" alt="{{ item.title }}" class="project-img active">
+                    </div>
+                    {% endif %}
                     <div class="project-info">
                         <h4>{{ item.title }}</h4>
                         <p class="project-tag">{{ item.institution }} | {{ item.year }}</p>

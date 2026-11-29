@@ -415,25 +415,30 @@
         <!-- Add New Project -->
         <div class="admin-card">
             <h2><i class="fas fa-plus-circle"></i> Add New Project</h2>
-            <form action="/admin/add_projects" method="POST">
+            <form action="/admin/add_projects" method="POST" enctype="multipart/form-data">
                 <input type="text" name="name" placeholder="Project Name" required>
                 <input type="text" name="tech_stack" placeholder="Tech Stack (e.g. Flutter, Supabase)">
                 <input type="text" name="link" placeholder="GitHub/Live Link">
 
                 <div style="border-bottom: 1px solid #334155; padding-bottom: 10px;">
                     <label style="font-size: 0.8rem; color: var(--accent); display: block; margin-bottom: 5px;">
-                        Main Image (Required)
+                        Main Image (ፎቶ ምረጥ ወይም URL አስገባ)
                     </label>
-                    <input type="text" name="image_url" placeholder="Main Project Image URL" required style="width: 100%; box-sizing: border-box;">
+                    <input type="file" name="image_url_file" accept="image/*" style="margin-bottom: 6px; width: 100%; box-sizing: border-box;">
+                    <input type="text" name="image_url" placeholder="Main Project Image URL (Optional if file selected)" style="width: 100%; box-sizing: border-box;">
                 </div>
 
                 <details style="background: #0f172a; padding: 10px; border-radius: 8px; border: 1px solid #334155;">
                     <summary style="font-size: 0.85rem; color: #94a3b8; cursor: pointer;">
-                        + Additional Gallery Images (Optional)
+                        + Additional Gallery Images (Optional - Direct Upload)
                     </summary>
-                    <div style="display: flex; flex-direction: column; gap: 6px; margin-top: 10px;">
+                    <div style="display: flex; flex-direction: column; gap: 10px; margin-top: 10px;">
                         {% for i in range(2, 13) %}
-                        <input type="text" name="image_url{{ i }}" placeholder="Image URL {{ i }} (Optional)">
+                        <div style="border-bottom: 1px dashed #1e293b; padding-bottom: 6px;">
+                            <label style="font-size: 0.75rem; color: #38bdf8; display: block; margin-bottom: 3px;">Gallery Photo {{ i }}</label>
+                            <input type="file" name="image_url{{ i }}_file" accept="image/*" style="width: 100%; box-sizing: border-box; margin-bottom: 4px;">
+                            <input type="text" name="image_url{{ i }}" placeholder="Or Image URL {{ i }} (Optional)" style="width: 100%; box-sizing: border-box;">
+                        </div>
                         {% endfor %}
                     </div>
                 </details>
@@ -466,11 +471,13 @@
         <!-- Education & Certs -->
         <div class="admin-card">
             <h2><i class="fas fa-graduation-cap"></i> Education & Certs</h2>
-            <form action="/admin/add_education" method="POST">
+            <form action="/admin/add_education" method="POST" enctype="multipart/form-data">
                 <input type="text" name="title" placeholder="Degree/Cert Title" required>
                 <input type="text" name="institution" placeholder="Institution" required>
                 <input type="text" name="year" placeholder="Year">
-                <input type="text" name="image_url" placeholder="Cert Image/Logo URL">
+                <label style="font-size: 0.8rem; color: var(--accent);">Cert Image / Logo (Direct Upload or URL)</label>
+                <input type="file" name="image_url_file" accept="image/*">
+                <input type="text" name="image_url" placeholder="Cert Image/Logo URL (Optional)">
                 <select name="type">
                     <option value="Education">Education</option>
                     <option value="Certificate">Certificate</option>

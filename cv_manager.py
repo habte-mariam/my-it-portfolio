@@ -21,7 +21,10 @@ def upload_to_supabase(file):
         file_path = "habtie_resume.pdf"
         file_content = file.read()
         try:
-            supabase.storage.from_(BUCKET_NAME).remove([file_path])
+            try:
+                supabase.storage.from_(BUCKET_NAME).remove([file_path])
+            except Exception:
+                pass
             supabase.storage.from_(BUCKET_NAME).upload(
                 path=file_path,
                 file=file_content,
@@ -50,25 +53,24 @@ def upload_profile_photo(file):
     file_content = file.read()
 
     try:
-        # የድሮ ፎቶዎችን (jpg/png/webp) ማጽዳት
-        supabase.storage.from_(BUCKET_NAME).remove([
-            "profile/habtie_profile.jpg",
-            "profile/habtie_profile.png",
-            "profile/habtie_profile.webp"
-        ])
+        try:
+            supabase.storage.from_(BUCKET_NAME).remove([
+                "profile/habtie_profile.jpg",
+                "profile/habtie_profile.png",
+                "profile/habtie_profile.webp"
+            ])
+        except Exception:
+            pass
 
-        # አዲሱን ፎቶ መጫን
         supabase.storage.from_(BUCKET_NAME).upload(
             path=file_path,
             file=file_content,
             file_options={"content-type": file.mimetype, "upsert": "true"}
         )
 
-        # Cache-busting timestamp ያለው Public URL ማግኘት (ወዲያውኑ እንዲቀየር)
         base_url = supabase.storage.from_(BUCKET_NAME).get_public_url(file_path)
         realtime_url = f"{base_url}?v={int(time.time())}"
 
-        # about_me ቴብል ውስጥ image_url-ን ማዘመን
         existing = supabase.table("about_me").select("content").eq("id", 1).execute()
         current_content = existing.data[0].get("content", "") if existing.data else ""
 
@@ -83,11 +85,53 @@ def upload_profile_photo(file):
         return False, f"ፎቶውን መጫን አልተቻለም፡ {str(e)}"
 
 
+def upload_generic_image(file, folder="general", prefix="img"):
+    """የፕሮጀክት ወይም የሰርተፊኬት ፎቶን ወደ Supabase Storage ጭኖ Public URL የሚመልስ"""
+    allowed_types = {
+        'image/jpeg': 'jpg',
+        'image/png': 'png',
+        'image/webp': 'webp',
+        'image/gif': 'gif'
+    }
+    if not file or not file.filename:
+        return None, None
+
+    mimetype = (file.mimetype or "").lower()
+    ext = allowed_types.get(mimetype)
+    if not ext and '.' in file.filename:
+        raw_ext = file.filename.rsplit('.', 1)[1].lower()
+        if raw_ext in ['jpg', 'jpeg', 'png', 'webp', 'gif']:
+            ext = 'jpg' if raw_ext == 'jpeg' else raw_ext
+            mimetype = f"image/{'jpeg' if ext == 'jpg' else ext}"
+
+    if not ext:
+        return None, "እባክህ ትክክለኛ ፎቶ (JPG, PNG, WEBP, GIF) ብቻ ምረጥ! ❌"
+
+    unique_name = f"{prefix}_{int(time.time() * 1000)}.{ext}"
+    file_path = f"{folder}/{unique_name}"
+    file_content = file.read()
+
+    try:
+        supabase.storage.from_(BUCKET_NAME).upload(
+            path=file_path,
+            file=file_content,
+            file_options={"content-type": mimetype, "upsert": "true"}
+        )
+        base_url = supabase.storage.from_(BUCKET_NAME).get_public_url(file_path)
+        realtime_url = f"{base_url}?v={int(time.time())}"
+        return realtime_url, None
+    except Exception as e:
+        return None, f"ፎቶውን መጫን አልተቻለም፡ {str(e)}"
+
+
 def delete_from_supabase():
     """CV ፋይልን ከ Supabase የሚያጠፋ"""
     file_path = "habtie_resume.pdf"
     try:
-        supabase.storage.from_(BUCKET_NAME).remove([file_path])
+        try:
+            supabase.storage.from_(BUCKET_NAME).remove([file_path])
+        except Exception:
+            pass
         supabase.table("cv_metadata").delete().eq("id", 1).execute()
         return True, "Resume በተሳካ ሁኔታ ተሰርዟል! 🗑️"
     except Exception as e:

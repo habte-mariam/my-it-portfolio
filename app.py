@@ -11,7 +11,8 @@ from cv_manager import (
     delete_from_supabase,
     upload_to_supabase,
     get_cv_url,
-    upload_profile_photo
+    upload_profile_photo,
+    upload_generic_image
 )
 
 load_dotenv()
@@ -68,6 +69,30 @@ def get_user_location():
     except Exception:
         pass
     return "Unknown Location", user_ip
+
+
+def _process_uploaded_images(form_data, files_dict, folder):
+    """በ Form ላይ የተላኩ ፎቶዎችን ወደ Supabase ጭኖ URL-ዎችን ወደ form_data ያስገባል"""
+    single_file = files_dict.get('image_url_file')
+    if single_file and single_file.filename:
+        url, err = upload_generic_image(single_file, folder=folder, prefix="main")
+        if err:
+            return False, err
+        if url:
+            form_data['image_url'] = url
+
+    for i in range(2, 13):
+        key_file = f"image_url{i}_file"
+        key_url = f"image_url{i}"
+        g_file = files_dict.get(key_file)
+        if g_file and g_file.filename:
+            url, err = upload_generic_image(g_file, folder=folder, prefix=f"gallery_{i}")
+            if err:
+                return False, err
+            if url:
+                form_data[key_url] = url
+
+    return True, None
 
 
 # --- Public Portfolio Route ---
@@ -309,9 +334,18 @@ def add_entry(table_name):
     elif target_table == "project":
         target_table = "projects"
 
+    ok, err_msg = _process_uploaded_images(data, request.files, folder=target_table)
+    if not ok:
+        flash(err_msg, "danger")
+        return redirect(url_for('admin_dashboard'))
+
     try:
         if 'id' in data and not data['id']:
             del data['id']
+        for k in list(data.keys()):
+            if k.startswith("image_url") and data[k] == "":
+                del data[k]
+
         supabase.table(target_table).insert(data).execute()
         flash(f"በተሳካ ሁኔታ ወደ {target_table} ተጨምሯል! ✅", "success")
     except Exception as e:
@@ -328,7 +362,6 @@ def delete_entry(table_name, id):
         table_name = "tech_bites" if "tech" in table_name else "services"
 
     try:
-        # education ከሆነ ከሁለቱም ቴብሎች እንዲፈትሽና እንዲያጠፋ ተደርጓል
         if table_name == "education":
             supabase.table("education").delete().eq("id", id).execute()
             supabase.table("education_certs").delete().eq("id", id).execute()
@@ -352,6 +385,11 @@ def edit_entry(table_name, id):
 @login_required
 def save_entry(table_name, id):
     data = request.form.to_dict()
+    ok, err_msg = _process_uploaded_images(data, request.files, folder=table_name)
+    if not ok:
+        flash(err_msg, "danger")
+        return redirect(url_for('admin_dashboard'))
+
     try:
         supabase.table(table_name).update(data).eq("id", id).execute()
         flash(f"{table_name} updated successfully! ✅", "success")
