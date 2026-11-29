@@ -3,27 +3,31 @@
     --primary: #2563eb;
     --accent: #38bdf8;
     --bg-dark: #0f172a;
-    --bg-card: rgba(15, 23, 42, 0.9);
+    --bg-card: rgba(15, 23, 42, 0.92);
     --text-main: #f8fafc;
     --text-muted: #94a3b8;
     --glass-border: rgba(255, 255, 255, 0.1);
     --glow: rgba(56, 189, 248, 0.5);
 }
 
-* {
+*,
+*::before,
+*::after {
     margin: 0;
     padding: 0;
     box-sizing: border-box;
     scroll-behavior: smooth;
 }
 
+html,
 body {
+    max-width: 100%;
+    overflow-x: hidden;
+    position: relative;
     background-color: var(--bg-dark);
     color: var(--text-main);
     font-family: 'Inter', sans-serif;
     line-height: 1.6;
-    overflow-x: hidden;
-    width: 100%;
 }
 
 #particleCanvas {
@@ -36,25 +40,12 @@ body {
     pointer-events: none;
 }
 
-/* ገጹ ወደ ጎን እንዳይንሸራተት መከላከያ */
-html,
-body {
-    max-width: 100%;
-    overflow-x: hidden;
-    position: relative;
-}
-
-* {
-    /* ማንኛውም ፓዲንግ ወይም ቦርደር በስፋቱ ውስጥ እንዲካተት (አስፈላጊ ነው!) */
-    box-sizing: border-box;
-}
-
 /* --- Navigation (Global) --- */
 nav {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    padding: 1rem 5%;
+    padding: 0.9rem 5%;
     background: hsla(222, 61%, 17%, 0.95);
     backdrop-filter: blur(15px);
     position: sticky;
@@ -64,34 +55,27 @@ nav {
     font-family: 'Courier New', Courier, monospace;
 }
 
-/* ሎጎው እንዲጓዝ (Container) */
 .logo {
     flex: 1;
-    /* ቦታ እንዲይዝ */
     overflow: hidden;
     white-space: nowrap;
     text-decoration: none;
     display: flex;
     align-items: center;
     max-width: 300px;
-    /* በፒሲ ላይ በጣም እንዳይሰፋ */
 }
 
-/* ሦስቱም ተያይዘው እንዲሄዱ - PC እና Mobile እዚህ ይቆጣጠራል */
 .logo-content {
     display: inline-flex;
     align-items: center;
     gap: 8px;
     animation: marqueeSlide 10s infinite linear;
     color: var(--accent);
-    /* አንድ አይነት ከለር */
-    font-size: 1.1rem;
-    /* አንድ አይነት ሳይዝ */
+    font-size: 1.05rem;
     font-weight: bold;
     text-transform: uppercase;
 }
 
-/* ዴስክቶፕ ሊንኮች */
 .nav-links {
     display: flex;
     align-items: center;
@@ -109,6 +93,13 @@ nav {
     color: var(--accent);
 }
 
+.menu-btn {
+    display: none;
+    color: white;
+    font-size: 1.4rem;
+    cursor: pointer;
+}
+
 /* --- Mobile Menu Drawer --- */
 .mobile-menu {
     display: none;
@@ -121,13 +112,19 @@ nav {
     padding: 20px;
     gap: 15px;
     z-index: 1000;
+    border-bottom: 1px solid var(--glass-border);
+}
+
+.mobile-menu a {
+    color: var(--text-main);
+    text-decoration: none;
+    font-size: 1rem;
 }
 
 .mobile-menu.show {
     display: flex;
 }
 
-/* --- Responsive Adjustments --- */
 @media (max-width: 768px) {
     .nav-links {
         display: none;
@@ -135,19 +132,14 @@ nav {
 
     .menu-btn {
         display: block;
-        color: white;
-        font-size: 1.5rem;
-        cursor: pointer;
-        margin-left: 15px;
+        margin-left: 12px;
     }
 
     .logo {
-        max-width: 70%;
-        /* ስልክ ላይ ለሜኑ በተኑ ቦታ እንዲተው */
+        max-width: 75%;
     }
 }
 
-/* --- የባቡር ጉዞ አኒሜሽን (ለሁሉም መሳሪያዎች) --- */
 @keyframes marqueeSlide {
     0% {
         transform: translateX(100%);
@@ -158,36 +150,42 @@ nav {
     }
 }
 
-/* --- Hero Section - Responsive & Modern --- */
+/* --- Hero Section (Balanced Spacing) --- */
 .hero {
     display: flex;
     flex-direction: column;
-    justify-content: center;
+    justify-content: flex-start;
     align-items: center;
-    min-height: 100vh;
-    padding: 40px 20px;
+    min-height: auto;
+    padding: 36px 20px 28px;
     text-align: center;
     background: radial-gradient(circle at center, rgba(56, 189, 248, 0.15) 0%, #0f172a 85%);
     overflow: hidden;
 }
 
-/* --- የሚሽከረከር የብርሃን ክፈፍ (Responsive Size) --- */
+.hero-content {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    max-width: 760px;
+    width: 100%;
+}
+
+/* --- የሚሽከረከር የብርሃን ክፈፍ --- */
 .image-wrapper {
     position: relative;
-    /* በትልቅ ስክሪን 380px ይሆንና በሞባይል ደግሞ ስፋቱ ከ 85% አይበልጥም */
-    width: clamp(250px, 85vw, 380px);
-    height: clamp(250px, 85vw, 380px);
+    width: clamp(210px, 65vw, 320px);
+    height: clamp(210px, 65vw, 320px);
     border-radius: 25px;
     display: flex;
     justify-content: center;
     align-items: center;
-    margin-bottom: 35px;
+    margin: 0 auto 22px;
     background: #0f172a;
     overflow: hidden;
-    box-shadow: 0 0 50px rgba(56, 189, 248, 0.2);
+    box-shadow: 0 0 35px rgba(56, 189, 248, 0.2);
 }
 
-/* የሚሽከረከረው ኒዮን ብርሃን */
 .image-wrapper::before {
     content: '';
     position: absolute;
@@ -197,19 +195,16 @@ nav {
     animation: neonRotate 4s linear infinite;
 }
 
-/* የውስጠኛው ፍሬም */
 .image-wrapper::after {
     content: '';
     position: absolute;
     inset: 5px;
-    /* የብርሃን ፍሬሙ ውፍረት */
     background: #0f172a;
     border-radius: 20px;
     z-index: 1;
 }
 
 .hero-img {
-    /* ከፍሬሙ በትንሹ እንዲያንስ (ከ inset 5px ጋር እንዲጣጣም) */
     width: calc(100% - 10px);
     height: calc(100% - 10px);
     object-fit: cover;
@@ -225,43 +220,24 @@ nav {
     transform: scale(1.02);
 }
 
-/* --- Typography (የተስተካከለ Responsive Text) --- */
+/* --- Typography --- */
 .glitch-text {
-    /* መጠኑን አሳነስኩት፡ በሞባይል 1.5rem በትልቅ ስክሪን ደግሞ 3rem */
-    font-size: clamp(1.5rem, 5vw, 3rem);
+    font-size: clamp(1.45rem, 4.5vw, 2.75rem);
     font-weight: 800;
-    margin-bottom: 15px;
+    margin-bottom: 10px;
     font-family: 'Times New Roman', Times, serif;
-
-    /* ቀለሙን ወደ ሰማያዊ (Accent) ቀየርኩት - ከጥቁር ጋር ይበልጥ ያምራል */
     color: var(--accent);
-
-    /* ጽሁፎቹ እንዳይደራረቡ የረድፍ ክፍተቱን (line-height) ጨመርኩት */
-    line-height: 1.3;
+    line-height: 1.25;
     letter-spacing: 0.5px;
-
-    /* ያንን የሚደራረብ ጥላ (Shadow) አቅልዬዋለሁ */
-    text-shadow: 2px 2px 10px rgba(56, 189, 248, 0.3);
-
+    text-shadow: 2px 2px 10px rgba(56, 189, 248, 0.25);
     text-transform: uppercase;
-    /* ይበልጥ ፕሮፌሽናል እንዲሆን */
-}
-
-/* ለሞባይል ብቻ ደግሞ መጠኑን በደንብ እንዲቀንስ */
-@media (max-width: 480px) {
-    .glitch-text {
-        font-size: 1.4rem;
-        line-height: 1.2;
-        text-align: center;
-        width: 100%;
-    }
 }
 
 .type-wrap {
-    font-size: clamp(1rem, 4vw, 1.5rem);
+    font-size: clamp(0.95rem, 3.5vw, 1.35rem);
     color: #38bdf8;
     font-family: 'Courier New', monospace;
-    min-height: 1.6em;
+    min-height: 1.5em;
     padding: 0 10px;
 }
 
@@ -276,7 +252,6 @@ nav {
     }
 }
 
-/* ለካርዶች Spin */
 .spin-active {
     animation: cardSpinSlow 2.5s cubic-bezier(0.4, 0, 0.2, 1);
 }
@@ -291,46 +266,29 @@ nav {
     }
 }
 
-/* --- Mobile Specific Tweaks --- */
-@media (max-width: 480px) {
-    .hero {
-        padding-top: 80px;
-        /* በሞባይል ከላይ ለሜኑ ቦታ እንዲተው */
-    }
-
-    .image-wrapper {
-        margin-bottom: 25px;
-    }
-}
-
 /* =========================================
    ABOUT SECTION - MODERN SQUIRCLE DESIGN
    ========================================= */
-
-/* --- About Container Setup --- */
 .about-container {
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 50px;
-    /* ክፍተቱን ትንሽ ሰፋ አድርጌዋለሁ */
+    gap: 36px;
     max-width: 1000px;
     margin: 0 auto;
     text-align: center;
 }
 
-/* ምስል ሲኖር ጎን ለጎን (Desktop) */
 .about-container.has-photo {
     flex-direction: row;
     text-align: left;
     align-items: center;
 }
 
-/* --- 3D Photo Wrapper --- */
 .about-photo-wrapper {
     position: relative;
-    width: 280px;
-    height: 280px;
+    width: 260px;
+    height: 260px;
     display: flex;
     justify-content: center;
     align-items: center;
@@ -339,13 +297,11 @@ nav {
     overflow: visible !important;
 }
 
-/* የሚሽከረከረው ፍሬም (አራት ማዕዘን ከከርቭ ጋር) */
 .rotating-ring {
     position: absolute;
     width: 100%;
     height: 100%;
     border-radius: 30px;
-    /* ከምስሉ ከርቭ ጋር የሚሄድ */
     border: 3px solid var(--accent);
     border-top-color: transparent;
     border-bottom-color: transparent;
@@ -355,7 +311,6 @@ nav {
     z-index: 1;
 }
 
-/* የውጭኛው ተንቀሳቃሽ መስመር (Dashed Frame) */
 .rotating-ring::after {
     content: '';
     position: absolute;
@@ -366,7 +321,6 @@ nav {
     border: 2px dashed rgba(56, 189, 248, 0.4);
     border-radius: 35px;
     animation: rotateFrame 12s linear infinite reverse;
-    /* ወደ ተቃራኒ ይሽከረከራል */
 }
 
 @keyframes rotateFrame {
@@ -375,16 +329,14 @@ nav {
     }
 
     50% {
-        transform: rotate(180deg) scale(1.08);
+        transform: rotate(180deg) scale(1.06);
     }
 
-    /* መሃል ላይ ገፋ ይላል */
     100% {
         transform: rotate(360deg) scale(1);
     }
 }
 
-/* --- Photo Container --- */
 .about-photo {
     position: relative;
     z-index: 5;
@@ -394,39 +346,33 @@ nav {
     transform-style: preserve-3d;
 }
 
-/* --- Photo Styling (Squircle) --- */
 .about-photo img {
     display: block !important;
-    width: 240px;
-    height: 240px;
+    width: 220px;
+    height: 220px;
     border-radius: 25px;
     object-fit: cover;
     border: 4px solid rgba(255, 255, 255, 0.1);
     box-shadow: 0 15px 35px rgba(0, 0, 0, 0.4);
     position: relative;
-    /* ተጨምሯል */
     z-index: 20;
-    /* ከፍ ተደርጓል */
     transition: all 0.3s ease-out;
     background-color: transparent;
-    /* ወደ transparent ተቀይሯል */
 }
 
 .about-photo img:hover {
     transform: translateZ(20px);
-    /* ወደ ፊት ጎልቶ እንዲወጣ */
     box-shadow: 0 20px 50px rgba(56, 189, 248, 0.3);
 }
 
-/* --- About Text --- */
 .about-text {
-    font-size: 1.15rem;
+    font-size: 1.08rem;
     color: var(--text-muted);
-    line-height: 1.8;
+    line-height: 1.75;
     flex: 1;
+    max-width: 800px;
 }
 
-/* --- Mobile Responsive --- */
 @media (max-width: 768px) {
     .about-container.has-photo {
         flex-direction: column;
@@ -434,49 +380,48 @@ nav {
     }
 
     .about-photo-wrapper {
-        width: 230px;
-        height: 230px;
+        width: 220px;
+        height: 220px;
     }
 
     .about-photo img {
-        width: 190px;
-        height: 190px;
+        width: 185px;
+        height: 185px;
     }
 }
 
 /* --- Stats --- */
 .container {
-    padding: 0 5% 100px;
+    padding: 0 5% 80px;
     max-width: 1100px;
     margin: 0 auto;
 }
 
 .stats-container {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-    gap: 20px;
-    margin-bottom: 50px;
+    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    gap: 18px;
+    margin-bottom: 36px;
     text-align: center;
 }
 
 .stat-item {
     background: var(--bg-card);
-    padding: 20px;
+    padding: 18px;
     border-radius: 15px;
     border: 1px solid var(--glass-border);
     transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-    /* ተጨምሯል */
 }
 
 .stat-item:hover {
-    transform: translateY(-10px);
+    transform: translateY(-8px);
     border-color: var(--accent);
     box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2), 0 0 15px var(--glow);
 }
 
 .stat-item h3 {
     color: var(--accent);
-    font-size: 1.8rem;
+    font-size: 1.7rem;
 }
 
 /* --- Card Architecture --- */
@@ -486,7 +431,7 @@ nav {
     padding: 2px;
     background: rgba(255, 255, 255, 0.05);
     overflow: hidden;
-    margin-bottom: 40px;
+    margin-bottom: 32px;
     z-index: 1;
 }
 
@@ -512,58 +457,97 @@ nav {
 }
 
 .dynamic-card {
-    padding: 40px 30px;
+    padding: 32px 24px;
     transition: 0.3s;
     position: relative;
-    /* ተጨምሯል - ለ z-index ስራ እንዲቀል */
     z-index: 5;
-    /* ተጨምሯል - በተኑ ከላይ እንዲሆን */
 }
 
 .dynamic-card h2 {
     color: var(--accent);
-    margin-bottom: 25px;
+    margin-bottom: 22px;
 }
 
-/* --- Projects & Services Grid --- */
+/* --- Tech Bites, Services & Projects Grids --- */
+.bites-grid,
 .services-grid,
 .project-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-    gap: 25px;
+    grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
+    gap: 22px;
     position: relative;
     z-index: 2;
 }
 
 .service-card,
-.project-item {
+.project-item,
+.bite-card {
     background: rgba(255, 255, 255, 0.03);
     padding: 20px;
     border-radius: 15px;
     border: 1px solid var(--glass-border);
     transition: 0.3s;
     position: relative;
-    /* ተጨምሯል */
 }
 
 .project-img-wrapper {
+    position: relative;
     width: 100%;
-    height: 180px;
+    height: 200px;
     overflow: hidden;
     border-radius: 12px;
-    margin-bottom: 15px;
-    border: 1px solid var(--glass-border);
+    margin-bottom: 14px;
+    border: 1px solid rgba(34, 211, 238, 0.2);
+}
+
+.project-slider {
+    width: 100%;
+    height: 100%;
 }
 
 .project-img {
+    position: absolute;
+    top: 0;
+    left: 0;
     width: 100%;
     height: 100%;
     object-fit: cover;
-    transition: transform 0.5s ease;
+    opacity: 0;
+    transition: opacity 0.5s ease-in-out, transform 0.5s ease;
 }
 
-.project-item:hover .project-img {
-    transform: scale(1.1);
+.project-img.active {
+    opacity: 1;
+}
+
+.project-item:hover .project-img.active {
+    transform: scale(1.06);
+}
+
+.slider-controls {
+    position: absolute;
+    top: 50%;
+    width: 100%;
+    display: flex;
+    justify-content: space-between;
+    transform: translateY(-50%);
+    padding: 0 10px;
+    z-index: 10;
+}
+
+.slider-controls button {
+    background: rgba(0, 0, 0, 0.55);
+    color: white;
+    border: none;
+    padding: 6px 10px;
+    cursor: pointer;
+    border-radius: 50%;
+    transition: 0.3s;
+}
+
+.slider-controls button:hover {
+    background: var(--accent);
+    color: black;
 }
 
 .project-tag {
@@ -575,36 +559,50 @@ nav {
     display: block;
 }
 
-.btn-primary {
-    background: var(--primary);
-    color: white;
-    padding: 12px 25px;
-    border: none;
-    border-radius: 8px;
-    cursor: pointer;
+.edu-item {
+    padding: 15px 0;
+    border-bottom: 1px dashed var(--glass-border);
+}
+
+.edu-item:last-child {
+    border-bottom: none;
+}
+
+.edu-year {
+    color: var(--accent);
     font-weight: bold;
-    width: 100%;
-    transition: 0.3s;
-    /* ተጨምሯል */
+    font-size: 0.9rem;
+}
+
+.badge {
+    display: inline-block;
+    padding: 4px 12px;
+    background: rgba(56, 189, 248, 0.15);
+    color: var(--accent);
+    border: 1px solid var(--accent);
+    border-radius: 20px;
+    font-size: 0.7rem;
+    font-weight: bold;
+    margin-top: 10px;
+    text-transform: uppercase;
 }
 
 /* --- Contact Section Styles --- */
 #contact {
     max-width: 800px;
-    margin: 40px auto;
-    padding: 30px;
-    background: rgba(15, 23, 42, 0.6);
+    margin: 30px auto;
+    padding: 28px;
+    background: rgba(15, 23, 42, 0.75);
     backdrop-filter: blur(10px);
     border: 1px solid rgba(255, 255, 255, 0.1);
     border-radius: 20px;
 }
 
-/* Social Buttons Group */
 .btn-group {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
-    gap: 15px;
-    margin-bottom: 30px;
+    gap: 14px;
+    margin-bottom: 26px;
 }
 
 .btn {
@@ -621,7 +619,6 @@ nav {
     color: white;
 }
 
-/* Button Colors */
 .btn-github {
     background: #333;
 }
@@ -640,15 +637,14 @@ nav {
 
 .btn:hover {
     transform: translateY(-3px);
-    filter: brightness(1.2);
+    filter: brightness(1.15);
     box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
 }
 
-/* --- Form Styles (Modern Input Groups) --- */
 #contact-form {
     display: flex;
     flex-direction: column;
-    gap: 25px;
+    gap: 22px;
 }
 
 .input-group {
@@ -659,7 +655,7 @@ nav {
 .input-group input,
 .input-group textarea {
     width: 100%;
-    padding: 15px;
+    padding: 14px;
     background: rgba(255, 255, 255, 0.05);
     border: 1px solid rgba(255, 255, 255, 0.1);
     border-radius: 10px;
@@ -671,7 +667,7 @@ nav {
 
 .input-group label {
     position: absolute;
-    left: 15px;
+    left: 14px;
     top: 50%;
     transform: translateY(-50%);
     color: rgba(255, 255, 255, 0.5);
@@ -679,18 +675,16 @@ nav {
     transition: 0.3s;
 }
 
-/* ጽሁፍ ሲጻፍ ወይም ክሊክ ሲደረግ ሌብሉ ወደ ላይ እንዲወጣ */
 .input-group input:focus~label,
 .input-group input:not(:placeholder-shown)~label,
 .input-group textarea:focus~label,
 .input-group textarea:not(:placeholder-shown)~label {
-    top: -12px;
+    top: -11px;
     left: 10px;
-    font-size: 0.8rem;
+    font-size: 0.78rem;
     color: var(--accent);
     background: #0f172a;
-    /* ከዳራው ጋር እንዲመሳሰል */
-    padding: 0 5px;
+    padding: 0 6px;
 }
 
 .input-group input:focus,
@@ -699,72 +693,42 @@ nav {
     box-shadow: 0 0 10px rgba(34, 211, 238, 0.2);
 }
 
-/* Submit Button */
 .btn-primary {
     background: var(--accent);
     color: #000;
     border: none;
-    padding: 15px;
+    padding: 14px 24px;
     font-size: 1rem;
     font-weight: bold;
     border-radius: 10px;
     cursor: pointer;
+    width: 100%;
     transition: 0.3s;
 }
 
 .btn-primary:hover {
     background: #fff;
     transform: scale(1.02);
+    animation: pulse 1.5s infinite;
 }
 
-/* --- Mobile Responsive --- */
-@media (max-width: 480px) {
-    #contact {
-        padding: 20px 15px;
+@keyframes pulse {
+    0% {
+        box-shadow: 0 0 0 0 rgba(56, 189, 248, 0.5);
     }
 
-    .btn-group {
-        grid-template-columns: 1fr 1fr;
-        /* ስልክ ላይ ሁለት ሁለት ሆነው እንዲደራረቡ */
-        gap: 10px;
+    70% {
+        box-shadow: 0 0 0 14px rgba(56, 189, 248, 0);
     }
 
-    .btn {
-        padding: 10px;
-        font-size: 0.8rem;
+    100% {
+        box-shadow: 0 0 0 0 rgba(56, 189, 248, 0);
     }
 }
 
-.card-msg-overlay {
-    position: absolute;
-    top: 0;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    background: rgba(15, 23, 42, 0.9);
-    color: var(--accent);
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    font-weight: bold;
-    font-size: 1.2rem;
-    opacity: 0;
-    pointer-events: none;
-    transition: opacity 0.3s ease;
-    z-index: 100;
-    border-radius: inherit;
-}
-
-.card-msg-overlay.show-msg {
-    opacity: 1;
-}
-
-
-
-/* --- Fixed & Modern Custom Alert --- */
+/* --- Custom Alert & Modal --- */
 .custom-alert {
     position: fixed;
-    /* ስክሪኑ ላይ ተጣብቆ እንዲቆይ */
     inset: 0;
     background: rgba(7, 11, 20, 0.85);
     backdrop-filter: blur(12px);
@@ -792,7 +756,6 @@ nav {
     max-width: 420px;
     transform: scale(0.6);
     transition: transform 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
-    /* Bounce Effect */
 }
 
 .custom-alert.show .alert-content {
@@ -800,20 +763,20 @@ nav {
 }
 
 #alertMessage {
-    font-size: 1.2rem;
+    font-size: 1.15rem;
     color: #f8fafc;
     font-weight: 600;
     line-height: 1.6;
-    margin-bottom: 25px;
+    margin-bottom: 22px;
 }
 
 .alert-btn {
     background: #38bdf8;
     color: #0f172a;
-    padding: 12px 35px;
+    padding: 11px 32px;
     border: none;
     border-radius: 12px;
-    font-size: 1rem;
+    font-size: 0.95rem;
     font-weight: 800;
     cursor: pointer;
     text-transform: uppercase;
@@ -825,12 +788,11 @@ nav {
     transform: translateY(-2px);
 }
 
-/* Progress Bar Styles */
 .progress-bar-container {
     width: 100%;
     height: 4px;
     background: rgba(255, 255, 255, 0.1);
-    margin-top: 25px;
+    margin-top: 22px;
     border-radius: 10px;
     overflow: hidden;
 }
@@ -839,110 +801,9 @@ nav {
     width: 100%;
     height: 100%;
     background: #38bdf8;
-    /* በ 5 ሰከንድ ውስጥ እንዲቀንስ */
     transition: width 5s linear;
 }
 
-/* ካርዱ ሲዞር የሚጠቀመው አኒሜሽን */
-.spin-active {
-    animation: cardSpin 1s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-}
-
-/* ካርዱ በዝግታ እንዲዞር */
-.spin-active {
-    /* 2.5s ማለት ሁለት ሰከንድ ተኩል ይፈጃል - በጣም ዝግታ ላለው ውጤት */
-    animation: cardSpinSlow 2.5s cubic-bezier(0.4, 0, 0.2, 1);
-}
-
-@keyframes cardSpinSlow {
-    from {
-        transform: rotateY(0deg);
-    }
-
-    to {
-        transform: rotateY(360deg);
-    }
-}
-
-/* የ "Don't Touch" በተን ዲዛይን - ትኩረት የሚስብ (Glow & Pulse) */
-.dont-touch-btn {
-    position: absolute;
-    bottom: 15px;
-    right: 15px;
-    background: rgba(239, 68, 68, 0.2);
-    /* ቀይ ባግራውንድ */
-    border: 1px solid #ef4444;
-    /* ቀይ ቦርደር */
-    color: #ff4d4d;
-    /* ደማቅ ቀይ ጽሁፍ */
-    padding: 6px 14px;
-    border-radius: 20px;
-    font-size: 0.8rem;
-    font-weight: bold;
-    cursor: pointer;
-    z-index: 10;
-    backdrop-filter: blur(5px);
-
-    /* ትኩረት ለመሳብ የሚደረግ አኒሜሽን */
-    animation: pulseGlow 2s infinite;
-    transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-}
-
-/* ማውዝ ሲያርፍበት (Hover) */
-.dont-touch-btn:hover {
-    background: #ef4444;
-    color: white;
-    transform: scale(1.1) translateY(-3px);
-    box-shadow: 0 0 20px rgba(239, 68, 68, 0.8);
-    animation: none;
-    /* ሆቨር ሲደረግ ፐልሱ ይቆማል */
-}
-
-/* የመብራት (Pulse) አኒሜሽን */
-@keyframes pulseGlow {
-    0% {
-        box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.7);
-        transform: scale(1);
-    }
-
-    70% {
-        box-shadow: 0 0 0 12px rgba(239, 68, 68, 0);
-        transform: scale(1.05);
-    }
-
-    100% {
-        box-shadow: 0 0 0 0 rgba(239, 68, 68, 0);
-        transform: scale(1);
-    }
-}
-
-/* --- Floating Resume Button --- */
-.floating-cv {
-    position: fixed;
-    bottom: 30px;
-    right: 30px;
-    display: inline-flex;
-    align-items: center;
-    gap: 10px;
-    padding: 12px 25px;
-    background: linear-gradient(135deg, #38bdf8, #ef4444);
-    color: white !important;
-    text-decoration: none;
-    font-weight: bold;
-    border-radius: 50px;
-    box-shadow: 0 10px 20px rgba(56, 189, 248, 0.3);
-    transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-    cursor: pointer;
-    border: none;
-    z-index: 9999;
-}
-
-.floating-cv:hover {
-    transform: scale(1.1) translateY(-5px);
-    box-shadow: 0 15px 30px rgba(239, 68, 68, 0.4);
-}
-
-/* --- Modal Styles --- */
 .cv-modal {
     display: none;
     position: fixed;
@@ -983,37 +844,37 @@ nav {
     color: #94a3b8;
 }
 
-/* --- Mobile Responsive (Fix) --- */
-@media (max-width: 480px) {
-    .floating-cv {
-        position: fixed !important;
-        /* እዚህ ጋር relative እንዳይሆን */
-        bottom: 20px;
-        left: 50%;
-        right: auto;
-        transform: translateX(-50%);
-        width: 85%;
-        justify-content: center;
-    }
-
-    .floating-cv:hover {
-        transform: translateX(-50%) translateY(-5px) scale(1.02);
-    }
-
-    .cv-modal-content {
-        margin: auto;
-        /* margin-top 40% የነበረውን አጥፍቼዋለሁ */
-    }
+/* --- Floating Resume Button & Flash --- */
+.floating-cv {
+    position: fixed;
+    bottom: 24px;
+    right: 24px;
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 24px;
+    background: linear-gradient(135deg, #38bdf8, #ef4444);
+    color: white !important;
+    text-decoration: none;
+    font-weight: bold;
+    border-radius: 50px;
+    box-shadow: 0 10px 20px rgba(56, 189, 248, 0.3);
+    transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    cursor: pointer;
+    border: none;
+    z-index: 9999;
 }
 
-/* --- Floating Flash Card Alert --- */
+.floating-cv:hover {
+    transform: scale(1.06) translateY(-3px);
+    box-shadow: 0 15px 30px rgba(239, 68, 68, 0.4);
+}
+
 .flash-msg {
     position: fixed;
-    bottom: 90px;
-    /* ከ Floating CV Button በላይ እንዲሆን */
-    left: 25px;
+    bottom: 86px;
+    left: 24px;
     width: 280px;
-    /* መጠኑ ትንሽ እንዲሆን */
     padding: 3px;
     background: #0f172a;
     border-radius: 20px;
@@ -1023,11 +884,10 @@ nav {
     justify-content: center;
     align-items: center;
     box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
-    /* ሁልጊዜ እንዲታይ ከፈለግክ show የሚለውን class አያስፈልግህም */
     transition: all 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+    animation: alertFloat 3s ease-in-out infinite;
 }
 
-/* የሚሽከረከረው ብርሃን (Border Glow) */
 .flash-msg::before {
     content: "";
     position: absolute;
@@ -1038,20 +898,17 @@ nav {
     z-index: 1;
 }
 
-/* የውስጠኛው ክፍል */
 .flash-msg-content {
     position: relative;
     background: #0f172a;
     width: 100%;
     border-radius: 18px;
-    padding: 15px 20px;
+    padding: 14px 18px;
     text-align: left;
-    /* ለFloating Alert እንዲመች */
     z-index: 2;
     color: white;
 }
 
-/* ጽሑፉንና አይኮኑን ለማስተካከል */
 .flash-msg-content p {
     font-size: 0.85rem;
     margin: 0;
@@ -1061,7 +918,6 @@ nav {
     gap: 10px;
 }
 
-/* አኒሜሽኑ */
 @keyframes digitalRotate {
     from {
         transform: rotate(0deg);
@@ -1072,11 +928,6 @@ nav {
     }
 }
 
-/* Floating Animation (ቀስ ብሎ እንዲንሳፈፍ) */
-.flash-msg {
-    animation: alertFloat 3s ease-in-out infinite;
-}
-
 @keyframes alertFloat {
 
     0%,
@@ -1085,141 +936,16 @@ nav {
     }
 
     50% {
-        transform: translateY(-10px);
+        transform: translateY(-8px);
     }
 }
 
-/* --- About & Education Text --- */
-.about-text {
-    font-size: 1.1rem;
-    color: var(--text-muted);
-    max-width: 800px;
-    margin: 0 auto 40px;
-    line-height: 1.8;
-}
-
-.edu-item {
-    padding: 15px 0;
-    border-bottom: 1px dashed var(--glass-border);
-}
-
-.edu-item:last-child {
-    border-bottom: none;
-}
-
-.edu-year {
-    color: var(--accent);
-    font-weight: bold;
-    font-size: 0.9rem;
-}
-
-.badge {
-    display: inline-block;
-    padding: 4px 12px;
-    background: rgba(56, 189, 248, 0.15);
-    color: var(--accent);
-    border: 1px solid var(--accent);
-    border-radius: 20px;
-    font-size: 0.7rem;
-    font-weight: bold;
-    margin-top: 10px;
-    text-transform: uppercase;
-}
-
-/* --- Admin & Pulse --- */
-.admin-link {
-    position: fixed;
-    top: 20px;
-    right: 20px;
-    font-size: 0.8rem;
-    color: var(--text-muted);
-    text-decoration: none;
-    opacity: 0.3;
-    transition: 0.3s;
-    z-index: 1001;
-}
-
-.admin-link:hover {
-    opacity: 1;
-    color: var(--accent);
-}
-
-.btn-primary:hover {
-    animation: pulse 1.5s infinite;
-}
-
-@keyframes pulse {
-    0% {
-        box-shadow: 0 0 0 0 rgba(37, 99, 235, 0.7);
-    }
-
-    70% {
-        box-shadow: 0 0 0 15px rgba(37, 99, 235, 0);
-    }
-
-    100% {
-        box-shadow: 0 0 0 0 rgba(37, 99, 235, 0);
-    }
-}
-
-/* --- Desktop & General Styles --- */
-.bites-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-    gap: 20px;
-    margin-top: 30px;
-}
-
-/* ፎቶው መሃል እንዲሆን */
-.image-wrapper {
-    margin: 0 auto 35px;
-}
-
-/* Floating CV Button - Default (Desktop) */
-.floating-cv {
-    display: inline-flex;
-    align-items: center;
-    gap: 10px;
-    padding: 12px 30px;
-    background: linear-gradient(135deg, #38bdf8, #ef4444);
-    color: white !important;
-    text-decoration: none;
-    font-weight: bold;
-    border-radius: 50px;
-    box-shadow: 0 10px 20px rgba(56, 189, 248, 0.3);
-    transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-    margin: 20px auto;
-    /* ገጹ ላይ መሃል እንዲሆን */
-    cursor: pointer;
-}
-
-.floating-cv:hover {
-    transform: scale(1.05) translateY(-3px);
-    box-shadow: 0 15px 30px rgba(239, 68, 68, 0.4);
-}
-
-/* --- Tablet Responsive (max-width: 768px) --- */
-@media (max-width: 768px) {
-    .nav-links {
-        display: none;
-    }
-
-    .hero h1 {
-        font-size: 2rem;
-    }
-}
-
-/* --- Mobile Responsive (max-width: 480px) --- */
+/* --- Mobile Responsive Overrides --- */
 @media (max-width: 480px) {
-    body {
-        overflow-x: hidden;
-    }
-
     .container {
         padding: 0 15px 40px;
     }
 
-    /* ሁሉንም ግሪዶች አንድ ኮለምን ማድረግ */
     .services-grid,
     .project-grid,
     .bites-grid {
@@ -1231,103 +957,65 @@ nav {
         padding: 20px 15px;
     }
 
-    /* የፎቶ መጠን ማስተካከያ */
-    .image-wrapper {
-        width: 250px;
-        height: 250px;
-        margin-bottom: 20px;
-    }
-
     .hero {
-        padding: 40px 10px;
+        padding: 28px 14px 20px;
     }
 
-    .hero h1 {
-        font-size: 1.8rem;
+    .image-wrapper {
+        width: 210px;
+        height: 210px;
+        margin-bottom: 18px;
     }
 
-    /* Floating CV Button - Responsive (Fixed አይደለም) */
-    .floating-cv {
-        display: flex;
+    .glitch-text {
+        font-size: 1.4rem;
+        line-height: 1.25;
+        text-align: center;
         width: 100%;
-        /* ሙሉ ስፋት እንዲይዝ */
-        max-width: 300px;
-        margin: 30px auto;
-        /* ከይዘቱ በታች ክፍተት እንዲኖረው */
-        justify-content: center;
-        padding: 15px;
-        font-size: 1rem;
-        position: relative;
-        /* Fixed የነበረው ተቀይሯል */
-        bottom: 0;
-        right: 0;
     }
 
-
-    /* ትናንሽ ጽሁፎችን ማስተካከል */
     .type-wrap {
-        font-size: 1rem;
+        font-size: 0.95rem;
     }
-}
 
-.project-img-wrapper {
-    position: relative;
-    height: 220px;
-    overflow: hidden;
-    border-bottom: 2px solid rgba(34, 211, 238, 0.2);
-}
+    .floating-cv {
+        position: fixed !important;
+        bottom: 18px;
+        left: 50%;
+        right: auto;
+        transform: translateX(-50%);
+        width: auto;
+        min-width: 180px;
+        max-width: 85%;
+        justify-content: center;
+        padding: 11px 22px;
+        font-size: 0.92rem;
+    }
 
-.project-slider {
-    width: 100%;
-    height: 100%;
-}
+    .floating-cv:hover {
+        transform: translateX(-50%) translateY(-3px) scale(1.02);
+    }
 
-.project-img {
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    opacity: 0;
-    transition: opacity 0.5s ease-in-out;
-}
+    #contact {
+        padding: 20px 15px;
+    }
 
-.project-img.active {
-    opacity: 1;
-}
+    .btn-group {
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+    }
 
-.slider-controls {
-    position: absolute;
-    top: 50%;
-    width: 100%;
-    display: flex;
-    justify-content: space-between;
-    transform: translateY(-50%);
-    padding: 0 10px;
-    z-index: 10;
-}
-
-.slider-controls button {
-    background: rgba(0, 0, 0, 0.5);
-    color: white;
-    border: none;
-    padding: 5px 10px;
-    cursor: pointer;
-    border-radius: 50%;
-    transition: 0.3s;
-}
-
-.slider-controls button:hover {
-    background: var(--accent);
-    color: black;
+    .btn {
+        padding: 10px;
+        font-size: 0.82rem;
+    }
 }
 
 /* --- Footer --- */
 footer {
     text-align: center;
-    padding: 40px 5%;
-    background: rgba(15, 23, 42, 0.9);
+    padding: 36px 5%;
+    background: rgba(15, 23, 42, 0.92);
     border-top: 1px solid var(--glass-border);
     width: 100%;
     display: flex;
