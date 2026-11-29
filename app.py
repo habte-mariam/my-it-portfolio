@@ -1,19 +1,24 @@
-from itertools import count
-from visit_log import log_visitor
-
-from flask import Flask, render_template, request, redirect, url_for, flash
-from cv_manager import delete_from_supabase, upload_to_supabase, get_cv_url
 import os
+import datetime
+from functools import wraps
 import requests
 from dotenv import load_dotenv
-from supabase import create_client, Client
+from flask import Flask, render_template, request, redirect, url_for, flash, session
 from flask_mail import Mail, Message
+from supabase import create_client, Client
 
+from cv_manager import (
+    delete_from_supabase,
+    upload_to_supabase,
+    get_cv_url,
+    upload_profile_photo
+)
 
 load_dotenv()
 
 app = Flask(__name__)
 app.secret_key = os.getenv("SECRET_KEY", "habtie_default_key")
+ADMIN_PASSWORD = os.getenv("ADMIN_PASSWORD", "HabtieAdmin2026!")
 
 # --- Flask-Mail Configuration ---
 app.config.update(
@@ -32,30 +37,46 @@ supabase: Client = create_client(
     SUPABASE_URL, SUPABASE_KEY) if SUPABASE_URL and SUPABASE_KEY else None
 
 
+# --- Admin Login Decorator ---
+def login_required(f):
+    @wraps(f)
+    def decorated_function(*args, **kwargs):
+        if not session.get('admin_logged_in'):
+            return redirect(url_for('admin_login'))
+        return f(*args, **kwargs)
+    return decorated_function
+
+
 def get_user_location():
     forwarded = request.headers.get("X-Forwarded-For")
-    user_ip = forwarded.split(',')[0] if forwarded else request.remote_addr
+    user_ip = forwarded.split(',')[0].strip() if forwarded else request.remote_addr
+
     if user_ip in ["127.0.0.1", "localhost"]:
         return "Localhost, Ethiopia", user_ip
+
+    # Vercel ፈጣን የአካባቢ Header የሚልክ ከሆነ ያንን እንጠቀማለን (ገጹን አያዘገየውም)
+    vercel_city = request.headers.get("X-Vercel-IP-City")
+    vercel_country = request.headers.get("X-Vercel-IP-Country")
+    if vercel_city or vercel_country:
+        return f"{vercel_city or 'Unknown'}, {vercel_country or 'Unknown'}", user_ip
+
     try:
         geo_data = requests.get(
-            f"http://ip-api.com/json/{user_ip}", timeout=1.5).json()
+            f"http://ip-api.com/json/{user_ip}", timeout=1.0).json()
         if geo_data.get('status') == 'success':
             return f"{geo_data.get('city')}, {geo_data.get('country')}", user_ip
-    except:
+    except Exception:
         pass
     return "Unknown Location", user_ip
 
 
+# --- Public Portfolio Route ---
 @app.route('/')
 def home():
     location, ip = get_user_location()
-
     platform = request.user_agent.platform or "Unknown"
-    browser = request.user_agent.browser or "Unknown"
     language = request.accept_languages.best or "en"
 
-    # መጀመሪያ cv_url ባዶ እንዳይሆን default እሴት እንስጠው
     data = {
         "experiences": [], "projects": [], "education": [],
         "education_certs": [], "services": [], "stats": {},
@@ -65,18 +86,12 @@ def home():
 
     if supabase:
         try:
-            # 1. መጀመሪያ CV URLን እናምጣ (ይህ ወሳኝ ነው)
-            from cv_manager import get_cv_url
+            # 1. CV URL ማምጣት
             fetched_url = get_cv_url()
-
-            # URL ከመጣ እና "#" ካልሆነ ብቻ ዳታው ውስጥ እንክተተው
             if fetched_url and fetched_url != "#":
                 data["cv_url"] = fetched_url
-                print(f"✅ Success: CV URL found -> {fetched_url}")
-            else:
-                print("⚠️ Warning: CV URL is empty in Database")
 
-            # 2. Analytics (ከተቻለ)
+            # 2. Visitor Analytics መመዝገብ
             try:
                 supabase.table("visits").insert(
                     {"location": location, "ip": ip, "device_type": platform}).execute()
@@ -102,106 +117,86 @@ def home():
                 "tech_bites").select("*").execute().data or []
 
             # 4. Stats & About
-            import datetime
-            auto_exp = datetime.datetime.now().year - 2023
-            data["stats"] = {
-                "exp_years": f"{auto_exp}+",
-                "projects_count": f"{len(data['projects'])}+",
-                "certs_count": f"{len(data['education_certs'])}+"
-            }
+            stats_res = supabase.table("stats").select("*").eq("id", 1).execute()
+            if stats_res.data:
+                data["stats"] = stats_res.data[0]
+            else:
+                auto_exp = datetime.datetime.now().year - 2023
+                data["stats"] = {
+                    "exp_years": f"{auto_exp}+",
+                    "projects_count": f"{len(data['projects'])}+",
+                    "certs_count": f"{len(data['education_certs'])}+"
+                }
+
             about_res = supabase.table("about_me").select(
                 "*").eq("id", 1).execute()
             if about_res.data:
                 data["about"] = about_res.data[0]
 
         except Exception as e:
-            print(f"🔴 Home Page Major Error: {e}")
+            print(f"Home Page Major Error: {e}")
 
     return render_template('index.html', **data)
 
 
-@app.route('/admin/upload_cv', methods=['POST'])
-def admin_upload_cv():
-    if 'user_cv' not in request.files:
-        flash("ፋይል አልተገኘም!", "error")
-        return redirect(url_for('admin_dashboard'))
-
-    file = request.files['user_cv']
-    # የ cv_manager ፈንክሽንን እንጠራዋለን
-    success, message = upload_to_supabase(file)
-
-    flash(message, "success" if success else "error")
-    return redirect(url_for('admin_dashboard'))
-
-
-@app.route('/admin/delete_cv')
-def admin_delete_cv():
-    # የ cv_manager ፈንክሽንን እንጠራዋለን
-    success, message = delete_from_supabase()
-
-    flash(message, "success" if success else "error")
-    return redirect(url_for('admin_dashboard'))
+# --- Admin Authentication ---
+@app.route('/admin-login', methods=['GET', 'POST'])
+def admin_login():
+    if request.method == 'POST':
+        password = request.form.get('password')
+        if password == ADMIN_PASSWORD:
+            session['admin_logged_in'] = True
+            flash("እንኳን በደህና መጡ!", "success")
+            return redirect(url_for('admin_dashboard'))
+        else:
+            flash("የተሳሳተ የይለፍ ቃል (Password)! ❌", "danger")
+    return render_template('login.html')
 
 
-@app.route('/')
-def index():
-    # ከ Supabase የ 'cv_metadata' ቴብልን እናነባለን
-    # id = 1 የሆነውን ብቻ ነው የምንፈልገው
-    response = supabase.table('cv_metadata').select(
-        'file_url').eq('id', 1).execute()
-
-    cv_url = None
-    if response.data:
-        cv_url = response.data[0].get('file_url')
-
-    # ለ HTML ፋይሉ cv_url የሚለውን ዳታ እንልካለን
-    return render_template('index.html', cv_url=cv_url)
+@app.route('/admin-logout')
+def admin_logout():
+    session.pop('admin_logged_in', None)
+    flash("ከ Admin ገጽ ወጥተዋል።", "success")
+    return redirect(url_for('admin_login'))
 
 
+# --- Admin Dashboard ---
 @app.route('/admin-habtie-2026')
+@login_required
 def admin_dashboard():
     if not supabase:
         return "Supabase Connection Missing!"
 
     try:
-        # 1. የቪዚተር መረጃዎችን ከ visitor_insights ማምጣት (ለግራፍ/Chart)
         insights_res = supabase.table("visitor_insights").select(
             "*").order("created_at", desc=True).execute()
         insights_list = insights_res.data if insights_res.data else []
 
-        # 2. የቪዚተር መረጃዎችን ከ visits ማምጣት (ለ Dashboard ሰንጠረዥ)
         visits_res = supabase.table("visits").select(
             "*").order("created_at", desc=True).limit(15).execute()
         visits_for_table = visits_res.data if visits_res.data else []
 
-        # 3. ለግራፍ የሚሆን የዲቫይስ ቆጠራ (Logic)
         visit_count = len(insights_list)
         mobile_count = sum(1 for v in insights_list if v.get('device_platform') and
-                           ('iPhone' in v['device_platform'] or 'Android' in v['device_platform']))
+                           ('iphone' in str(v['device_platform']).lower() or 'android' in str(v['device_platform']).lower()))
         desktop_count = visit_count - mobile_count
 
-        # 4. ሌሎች የዳሽቦርድ መረጃዎች
-        exps = supabase.table("experience").select(
-            "*").order("id", desc=True).execute().data
-        projs = supabase.table("projects").select(
-            "*").order("id", desc=True).execute().data
-        edu = supabase.table("education").select(
-            "*").order("id", desc=True).execute().data
-        certs = supabase.table("education_certs").select(
-            "*").order("id", desc=True).execute().data
+        exps = supabase.table("experience").select("*").order("id", desc=True).execute().data
+        projs = supabase.table("projects").select("*").order("id", desc=True).execute().data
+        edu = supabase.table("education").select("*").order("id", desc=True).execute().data
+        certs = supabase.table("education_certs").select("*").order("id", desc=True).execute().data
         servs = supabase.table("services").select("*").execute().data
         stats = supabase.table("stats").select("*").eq("id", 1).execute().data
         bites = supabase.table("tech_bites").select("*").execute().data
 
-        about_data = supabase.table("about_me").select(
-            "*").eq("id", 1).execute().data
+        about_data = supabase.table("about_me").select("*").eq("id", 1).execute().data
         about_data = about_data[0] if about_data else None
 
         return render_template('admin.html',
                                visits=visits_for_table,
                                experiences=exps,
                                projects=projs,
-                               education=edu,
+                               education=(edu or []) + (certs or []),
                                certs=certs,
                                services=servs,
                                tech_bites=bites,
@@ -216,6 +211,7 @@ def admin_dashboard():
 
 
 @app.route('/admin-analytics')
+@login_required
 def visitor_analytics():
     if not supabase:
         return "Supabase Connection Error", 500
@@ -238,7 +234,30 @@ def visitor_analytics():
         return f"Analytics Error: {e}"
 
 
+# --- CV & Profile Photo Management ---
+@app.route('/admin/upload_cv', methods=['POST'])
+@login_required
+def admin_upload_cv():
+    if 'user_cv' not in request.files:
+        flash("ፋይል አልተገኘም!", "danger")
+        return redirect(url_for('admin_dashboard'))
+
+    file = request.files['user_cv']
+    success, message = upload_to_supabase(file)
+    flash(message, "success" if success else "danger")
+    return redirect(url_for('admin_dashboard'))
+
+
+@app.route('/admin/delete_cv')
+@login_required
+def admin_delete_cv():
+    success, message = delete_from_supabase()
+    flash(message, "success" if success else "danger")
+    return redirect(url_for('admin_dashboard'))
+
+
 @app.route('/admin/update_stats', methods=['POST'])
+@login_required
 def update_stats():
     data = {
         "id": 1,
@@ -247,111 +266,102 @@ def update_stats():
         "certs_count": request.form.get('certs_count')
     }
     supabase.table("stats").upsert(data).execute()
-    flash("Stats Updated!", "success")
+    flash("Stats Updated! ✅", "success")
     return redirect(url_for('admin_dashboard'))
 
 
 @app.route('/admin/update_about', methods=['POST'])
+@login_required
 def update_about():
+    photo_file = request.files.get('profile_photo')
+    if photo_file and photo_file.filename != '':
+        success, msg = upload_profile_photo(photo_file)
+        if not success:
+            flash(msg, "danger")
+            return redirect(url_for('admin_dashboard'))
+
+    existing = supabase.table("about_me").select("image_url").eq("id", 1).execute()
+    current_img = existing.data[0].get("image_url") if existing.data else request.form.get('image_url')
+
     data = {
         "id": 1,
         "content": request.form.get('content'),
-        "image_url": request.form.get('image_url')  # በ Schemaህ መሰረት ተጨምሯል
+        "image_url": current_img
     }
     supabase.table("about_me").upsert(data).execute()
-    flash("Bio and Profile Photo Updated!", "success")
+    flash("Bio እና ፎቶ በተሳካ ሁኔታ ታድሰዋል! ✅", "success")
     return redirect(url_for('admin_dashboard'))
 
-# --- 2. Add Entry (Dynamic Routing) ---
 
-
+# --- CRUD Routes ---
 @app.route('/admin/add_<table_name>', methods=['POST'])
+@login_required
 def add_entry(table_name):
-    # 1. ዳታውን መቀበል
     data = request.form.to_dict()
-
-    # 2. የሰንጠረዥ ስም ማስተካከያ (Logic Mapping)
-    # 'add_services' ከሆነ 'services' ይሆናል
     target_table = table_name.replace('add_', '')
 
-    # ስሞቹን በትክክል ማዛመድ
-    if target_table in ["tech_bits", "tech_bite", "tech_bits"]:
+    if target_table in ["tech_bits", "tech_bite"]:
         target_table = "tech_bites"
     elif target_table == "education" and data.get('type') == "Certificate":
         target_table = "education_certs"
-    elif target_table == "services" or target_table == "service":
+    elif target_table in ["services", "service"]:
         target_table = "services"
     elif target_table == "project":
         target_table = "projects"
-    elif target_table == "experience":
-        target_table = "experience"
-
-    # ሌላ ካለ እዚህ ጋር ይቀጥላል...
 
     try:
-        # 3. ለ Supabase የማይመቹ ዳታዎችን ማጽዳት (ለምሳሌ ባዶ ID ካለ)
         if 'id' in data and not data['id']:
             del data['id']
-
-        # 4. ዳታውን ማስገባት
         supabase.table(target_table).insert(data).execute()
-        flash(f"በተሳካ ሁኔታ ወደ {target_table} ተጨምሯል!", "success")
-
+        flash(f"በተሳካ ሁኔታ ወደ {target_table} ተጨምሯል! ✅", "success")
     except Exception as e:
-        print(f"Error adding to {target_table}: {e}")
         flash(f"ስህተት ተከስቷል፦ {e}", "danger")
 
     return redirect(url_for('admin_dashboard'))
 
 
 @app.route('/admin/delete/<table_name>/<int:id>')
+@login_required
 def delete_entry(table_name, id):
-    # 1. የሰንጠረዥ ስሞችን ማስተካከል
     table_name = table_name.replace('add_', '')
-
-    if table_name in ["tech_bits", "tech_bite", "service"]:  # 'service'ንም እዚህ ጨምረነዋል
+    if table_name in ["tech_bits", "tech_bite", "service"]:
         table_name = "tech_bites" if "tech" in table_name else "services"
 
-    if table_name == "education":
-        table_name = "education_certs"
-
     try:
-        # 2. ትክክለኛው የ Supabase ስራ (Indentation ተስተካክሏል)
-        supabase.table(table_name).delete().eq("id", id).execute()
-        flash(f"Deleted from {table_name}!", "success")
+        # education ከሆነ ከሁለቱም ቴብሎች እንዲፈትሽና እንዲያጠፋ ተደርጓል
+        if table_name == "education":
+            supabase.table("education").delete().eq("id", id).execute()
+            supabase.table("education_certs").delete().eq("id", id).execute()
+        else:
+            supabase.table(table_name).delete().eq("id", id).execute()
+        flash("መረጃው ተሰርዟል! 🗑️", "success")
     except Exception as e:
-        print(f"Error deleting: {e}")
         flash(f"Error: {e}", "danger")
 
     return redirect(url_for('admin_dashboard'))
-# --- Edit Entry (መረጃውን ለማውጣት) ---
 
 
 @app.route('/admin/edit/<table_name>/<int:id>')
+@login_required
 def edit_entry(table_name, id):
-    item = supabase.table(table_name).select(
-        "*").eq("id", id).single().execute().data
+    item = supabase.table(table_name).select("*").eq("id", id).single().execute().data
     return render_template('edit.html', item=item, table_name=table_name)
-
-# --- Save Changes (የተስተካከለውን ለመቀየር) ---
 
 
 @app.route('/admin/save/<table_name>/<int:id>', methods=['POST'])
+@login_required
 def save_entry(table_name, id):
     data = request.form.to_dict()
     try:
-        # መረጃውን ማደስ
         supabase.table(table_name).update(data).eq("id", id).execute()
-        flash(f"{table_name} updated successfully!", "success")
+        flash(f"{table_name} updated successfully! ✅", "success")
     except Exception as e:
-        print(f"Error saving to {table_name}: {e}")
         flash(f"Update failed: {e}", "danger")
 
     return redirect(url_for('admin_dashboard'))
 
-# --- 4. Send Message ---
 
-
+# --- Contact Form ---
 @app.route('/send_message', methods=['POST'])
 def send_message():
     data = {
@@ -370,13 +380,10 @@ def send_message():
     except Exception as e:
         print(f"Email Error: {e}")
 
-    flash("Message sent successfully!", "success")
+    flash("መልእክትዎ በተሳካ ሁኔታ ተልኳል! (Message sent successfully!)", "success")
     return redirect(url_for('home'))
 
 
 if __name__ == '__main__':
-    # 'os' ሞጁል መጠራቱን እርግጠኛ ሁን (import os ከላይ መኖር አለበት)
-    import os
     port = int(os.environ.get("PORT", 5000))
-    # host='0.0.0.0' ስልኩም ሆነ ሌላ ኮምፒውተር በኔትወርክ እንዲያዩት ይፈቅዳል
     app.run(host='0.0.0.0', port=port, debug=True)
