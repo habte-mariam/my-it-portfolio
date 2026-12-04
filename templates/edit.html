@@ -16,7 +16,7 @@
         }
 
         .edit-container {
-            max-width: 520px;
+            max-width: 560px;
             margin: 0 auto;
             background: #1e293b;
             padding: 30px;
@@ -39,17 +39,81 @@
             font-weight: 600;
         }
 
-        input,
-        textarea {
+        input[type="text"],
+        input[type="number"],
+        input[type="file"],
+        textarea,
+        select {
             width: 100%;
             padding: 10px 12px;
-            margin: 6px 0 10px;
+            margin: 6px 0 8px;
             background: #0f172a;
             border: 1px solid #334155;
             color: white;
             border-radius: 8px;
             box-sizing: border-box;
             font-family: inherit;
+        }
+
+        input:focus,
+        textarea:focus,
+        select:focus {
+            outline: none;
+            border-color: #38bdf8;
+        }
+
+        .pin-box {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            background: #0f172a;
+            padding: 12px 14px;
+            border-radius: 10px;
+            border: 1px solid #334155;
+            margin-top: 14px;
+        }
+
+        .pin-checkbox {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin: 0;
+            cursor: pointer;
+            color: #e2e8f0;
+            font-size: 0.9rem;
+        }
+
+        .pin-checkbox input[type="checkbox"] {
+            width: 18px;
+            height: 18px;
+            accent-color: #38bdf8;
+            margin: 0;
+            cursor: pointer;
+        }
+
+        .order-box {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin: 0;
+            font-size: 0.85rem;
+            color: #94a3b8;
+        }
+
+        .order-box input[type="number"] {
+            width: 90px;
+            margin: 0;
+            padding: 7px 10px;
+            text-align: center;
+        }
+
+        .img-upload-group {
+            background: rgba(15, 23, 42, 0.55);
+            border: 1px dashed #334155;
+            border-radius: 10px;
+            padding: 10px 12px;
+            margin-top: 8px;
         }
 
         button {
@@ -61,8 +125,12 @@
             font-weight: bold;
             cursor: pointer;
             width: 100%;
-            margin-top: 15px;
+            margin-top: 18px;
             font-size: 1rem;
+        }
+
+        button:hover {
+            opacity: 0.9;
         }
 
         .back-link {
@@ -79,18 +147,43 @@
 <body>
     <div class="edit-container">
         <h2><i class="fas fa-edit"></i> Edit {{ table_name }}</h2>
-        <form action="/admin/save/{{ table_name }}/{{ item.id }}" method="POST">
+        <form action="/admin/save/{{ table_name }}/{{ item.id }}" method="POST" enctype="multipart/form-data">
+
+            {% if table_name in ['experience', 'projects', 'education', 'education_certs'] %}
+            <div class="pin-box">
+                <label class="pin-checkbox">
+                    <input type="checkbox" name="is_pinned" value="1" {% if item.is_pinned %}checked{% endif %}>
+                    <i class="fas fa-thumbtack" style="color: #38bdf8;"></i> Pin to top
+                </label>
+
+                <label class="order-box">
+                    Order:
+                    <input type="number" name="sort_order" value="{{ item.sort_order if item.sort_order is not none else 0 }}">
+                </label>
+            </div>
+            {% endif %}
+
             {% for key, value in item.items() %}
-            {% if key != 'id' and key != 'created_at' %}
-            <label>{{ key | replace('_', ' ') | capitalize }}</label>
+            {% if key not in ['id', 'created_at', 'is_pinned', 'sort_order'] %}
             {% set clean_val = value if value is not none else '' %}
-            {% if clean_val|string|length > 100 %}
+
+            {% if key == 'image_url' or (key.startswith('image_url') and key[9:].isdigit()) %}
+            <div class="img-upload-group">
+                <label style="margin-top: 0;">{{ key | replace('_', ' ') | capitalize }} (Upload New Photo or Edit URL)</label>
+                <input type="file" name="{{ key }}_file" accept="image/*">
+                <input type="text" name="{{ key }}" value="{{ clean_val }}" placeholder="Image URL">
+            </div>
+            {% elif clean_val|string|length > 100 %}
+            <label>{{ key | replace('_', ' ') | capitalize }}</label>
             <textarea name="{{ key }}" rows="5">{{ clean_val }}</textarea>
             {% else %}
+            <label>{{ key | replace('_', ' ') | capitalize }}</label>
             <input type="text" name="{{ key }}" value="{{ clean_val }}">
             {% endif %}
+
             {% endif %}
             {% endfor %}
+
             <button type="submit"><i class="fas fa-save"></i> Save Changes</button>
         </form>
         <a href="/admin-habtie-2026" class="back-link">← Cancel and Go Back</a>

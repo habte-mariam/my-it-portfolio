@@ -55,7 +55,6 @@ def get_user_location():
     if user_ip in ["127.0.0.1", "localhost"]:
         return "Localhost, Ethiopia", user_ip
 
-    # Vercel ፈጣን የአካባቢ Header የሚልክ ከሆነ ያንን እንጠቀማለን (ገጹን አያዘገየውም)
     vercel_city = request.headers.get("X-Vercel-IP-City")
     vercel_country = request.headers.get("X-Vercel-IP-Country")
     if vercel_city or vercel_country:
@@ -69,6 +68,36 @@ def get_user_location():
     except Exception:
         pass
     return "Unknown Location", user_ip
+
+
+def sort_by_pin_and_order(items):
+    def key_fn(item):
+        pinned = 1 if item.get("is_pinned") else 0
+        order_val = item.get("sort_order")
+        try:
+            order_num = int(order_val) if order_val is not None else 0
+        except (ValueError, TypeError):
+            order_num = 0
+        item_id = item.get("id") or 0
+        return (pinned, order_num, item_id)
+
+    return sorted(items or [], key=key_fn, reverse=True)
+
+
+def _normalize_pin_and_order(data):
+    """Form ላይ የሚመጡ is_pinned እና sort_order እሴቶችን ለ Database ያስተካክላል"""
+    if "is_pinned" in data:
+        val = str(data.get("is_pinned", "")).strip().lower()
+        data["is_pinned"] = val in ("1", "true", "on", "yes")
+    elif request.method == "POST":
+        data["is_pinned"] = False
+
+    if "sort_order" in data:
+        raw_order = data.get("sort_order")
+        try:
+            data["sort_order"] = int(raw_order) if raw_order not in (None, "") else 0
+        except (ValueError, TypeError):
+            data["sort_order"] = 0
 
 
 def _process_uploaded_images(form_data, files_dict, folder):
@@ -111,12 +140,10 @@ def home():
 
     if supabase:
         try:
-            # 1. CV URL ማምጣት
             fetched_url = get_cv_url()
             if fetched_url and fetched_url != "#":
                 data["cv_url"] = fetched_url
 
-            # 2. Visitor Analytics መመዝገብ
             try:
                 supabase.table("visits").insert(
                     {"location": location, "ip": ip, "device_type": platform}).execute()
@@ -127,21 +154,19 @@ def home():
             except Exception as e:
                 print(f"Analytics Error: {e}")
 
-            # 3. የፖርትፎሊዮ ዳታዎችን መሳብ
-            data["experiences"] = supabase.table("experience").select(
-                "*").order("id", desc=True).execute().data or []
-            data["projects"] = supabase.table("projects").select(
-                "*").order("id", desc=True).execute().data or []
-            data["education"] = supabase.table("education").select(
-                "*").order("id", desc=True).execute().data or []
-            data["education_certs"] = supabase.table("education_certs").select(
-                "*").order("id", desc=True).execute().data or []
-            data["services"] = supabase.table(
-                "services").select("*").execute().data or []
-            data["tech_bites"] = supabase.table(
-                "tech_bites").select("*").execute().data or []
+            raw_experiences = supabase.table("experience").select("*").execute().data or []
+            raw_projects = supabase.table("projects").select("*").execute().data or []
+            raw_education = supabase.table("education").select("*").execute().data or []
+            raw_certs = supabase.table("education_certs").select("*").execute().data or []
 
-            # 4. Stats & About
+            data["experiences"] = sort_by_pin_and_order(raw_experiences)
+            data["projects"] = sort_by_pin_and_order(raw_projects)
+            data["education"] = sort_by_pin_and_order(raw_education)
+            data["education_certs"] = sort_by_pin_and_order(raw_certs)
+
+            data["services"] = supabase.table("services").select("*").execute().data or []
+            data["tech_bites"] = supabase.table("tech_bites").select("*").execute().data or []
+
             stats_res = supabase.table("stats").select("*").eq("id", 1).execute()
             if stats_res.data:
                 data["stats"] = stats_res.data[0]
@@ -153,8 +178,7 @@ def home():
                     "certs_count": f"{len(data['education_certs'])}+"
                 }
 
-            about_res = supabase.table("about_me").select(
-                "*").eq("id", 1).execute()
+            about_res = supabase.table("about_me").select("*").eq("id", 1).execute()
             if about_res.data:
                 data["about"] = about_res.data[0]
 
@@ -206,10 +230,10 @@ def admin_dashboard():
                            ('iphone' in str(v['device_platform']).lower() or 'android' in str(v['device_platform']).lower()))
         desktop_count = visit_count - mobile_count
 
-        exps = supabase.table("experience").select("*").order("id", desc=True).execute().data
-        projs = supabase.table("projects").select("*").order("id", desc=True).execute().data
-        edu = supabase.table("education").select("*").order("id", desc=True).execute().data
-        certs = supabase.table("education_certs").select("*").order("id", desc=True).execute().data
+        exps = sort_by_pin_and_order(supabase.table("experience").select("*").execute().data)
+        projs = sort_by_pin_and_order(supabase.table("projects").select("*").execute().data)
+        edu = sort_by_pin_and_order(supabase.table("education").select("*").execute().data)
+        certs = sort_by_pin_and_order(supabase.table("education_certs").select("*").execute().data)
         servs = supabase.table("services").select("*").execute().data
         stats = supabase.table("stats").select("*").eq("id", 1).execute().data
         bites = supabase.table("tech_bites").select("*").execute().data
@@ -334,6 +358,9 @@ def add_entry(table_name):
     elif target_table == "project":
         target_table = "projects"
 
+    if target_table in ("experience", "projects", "education", "education_certs"):
+        _normalize_pin_and_order(data)
+
     ok, err_msg = _process_uploaded_images(data, request.files, folder=target_table)
     if not ok:
         flash(err_msg, "danger")
@@ -385,6 +412,10 @@ def edit_entry(table_name, id):
 @login_required
 def save_entry(table_name, id):
     data = request.form.to_dict()
+
+    if table_name in ("experience", "projects", "education", "education_certs"):
+        _normalize_pin_and_order(data)
+
     ok, err_msg = _process_uploaded_images(data, request.files, folder=table_name)
     if not ok:
         flash(err_msg, "danger")

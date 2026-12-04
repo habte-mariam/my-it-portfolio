@@ -106,6 +106,61 @@
             text-decoration: none;
         }
 
+        .pin-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            background: #0f172a;
+            padding: 10px 12px;
+            border-radius: 8px;
+            border: 1px solid #334155;
+            font-size: 0.85rem;
+        }
+
+        .pin-checkbox-label {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+            color: #e2e8f0;
+            font-weight: 600;
+            margin: 0;
+        }
+
+        .pin-checkbox-label input[type="checkbox"] {
+            width: 16px;
+            height: 16px;
+            accent-color: var(--accent);
+            cursor: pointer;
+        }
+
+        .order-input {
+            width: 85px;
+            padding: 6px 8px;
+            text-align: center;
+        }
+
+        .pinned-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            background: rgba(56, 189, 248, 0.16);
+            color: var(--accent);
+            border: 1px solid rgba(56, 189, 248, 0.4);
+            padding: 2px 8px;
+            border-radius: 999px;
+            font-size: 0.72rem;
+            font-weight: 700;
+            margin-left: 6px;
+        }
+
+        .order-meta {
+            color: #94a3b8;
+            font-size: 0.75rem;
+            margin-left: 6px;
+        }
+
         .stats-header {
             display: flex;
             flex-wrap: wrap;
@@ -258,6 +313,14 @@
             .admin-actions {
                 grid-template-columns: 1fr;
             }
+            .pin-row {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+            .order-input {
+                width: 100%;
+                text-align: left;
+            }
         }
     </style>
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
@@ -267,10 +330,14 @@
 
     <div class="stats-header">
         <h1><i class="fas fa-user-shield"></i> Habtie's Control Panel</h1>
-        <div style="display: flex; gap: 10px; align-items: center;">
+        <div style="display: flex; gap: 10px; align-items: center; flex-wrap: wrap;">
             <a href="/" target="_blank"
                 style="background: #334155; color: white; padding: 10px 16px; border-radius: 10px; text-decoration: none; font-weight: bold; font-size: 0.95rem;">
                 <i class="fas fa-external-link-alt"></i> View Site
+            </a>
+            <a href="/admin-logout"
+                style="background: rgba(239, 68, 68, 0.15); color: #fca5a5; border: 1px solid rgba(239, 68, 68, 0.4); padding: 10px 14px; border-radius: 10px; text-decoration: none; font-weight: bold; font-size: 0.9rem;">
+                <i class="fas fa-sign-out-alt"></i> Logout
             </a>
             <div class="stats-box">Total Visits: <strong>{{ count }}</strong></div>
         </div>
@@ -388,6 +455,16 @@
                 <input type="text" name="company" placeholder="Company" required>
                 <input type="text" name="duration" placeholder="Duration (e.g. 2024-Present)">
                 <input type="text" name="image_url" placeholder="Company Logo URL">
+                <div class="pin-row">
+                    <label class="pin-checkbox-label">
+                        <input type="checkbox" name="is_pinned" value="1">
+                        <i class="fas fa-thumbtack" style="color: var(--accent);"></i> Pin to top
+                    </label>
+                    <label style="color: #94a3b8; font-size: 0.8rem;">
+                        Order:
+                        <input type="number" name="sort_order" value="0" class="order-input">
+                    </label>
+                </div>
                 <textarea name="description" placeholder="Job description..."></textarea>
                 <button type="submit">Add Experience</button>
             </form>
@@ -395,8 +472,16 @@
                 <table>
                     {% for exp in experiences %}
                     <tr>
-                        <td>{{ exp.title }} @ {{ exp.company }}</td>
-                        <td style="text-align: right;">
+                        <td>
+                            {{ exp.title }} @ {{ exp.company }}
+                            {% if exp.is_pinned %}
+                            <span class="pinned-badge"><i class="fas fa-thumbtack"></i> Pinned</span>
+                            {% endif %}
+                            {% if exp.sort_order %}
+                            <span class="order-meta">#{{ exp.sort_order }}</span>
+                            {% endif %}
+                        </td>
+                        <td style="text-align: right; white-space: nowrap;">
                             <a href="/admin/edit/experience/{{ exp.id }}"
                                 style="color: var(--accent); margin-right: 12px;">
                                 <i class="fas fa-edit"></i>
@@ -419,6 +504,17 @@
                 <input type="text" name="name" placeholder="Project Name" required>
                 <input type="text" name="tech_stack" placeholder="Tech Stack (e.g. Flutter, Supabase)">
                 <input type="text" name="link" placeholder="GitHub/Live Link">
+
+                <div class="pin-row">
+                    <label class="pin-checkbox-label">
+                        <input type="checkbox" name="is_pinned" value="1">
+                        <i class="fas fa-thumbtack" style="color: var(--accent);"></i> Pin to top
+                    </label>
+                    <label style="color: #94a3b8; font-size: 0.8rem;">
+                        Order:
+                        <input type="number" name="sort_order" value="0" class="order-input">
+                    </label>
+                </div>
 
                 <div style="border-bottom: 1px solid #334155; padding-bottom: 10px;">
                     <label style="font-size: 0.8rem; color: var(--accent); display: block; margin-bottom: 5px;">
@@ -451,8 +547,16 @@
                 <table>
                     {% for proj in projects %}
                     <tr>
-                        <td>{{ proj.name }}</td>
-                        <td style="text-align: right;">
+                        <td>
+                            {{ proj.name }}
+                            {% if proj.is_pinned %}
+                            <span class="pinned-badge"><i class="fas fa-thumbtack"></i> Pinned</span>
+                            {% endif %}
+                            {% if proj.sort_order %}
+                            <span class="order-meta">#{{ proj.sort_order }}</span>
+                            {% endif %}
+                        </td>
+                        <td style="text-align: right; white-space: nowrap;">
                             <a href="/admin/edit/projects/{{ proj.id }}"
                                 style="color: var(--accent); margin-right: 12px;">
                                 <i class="fas fa-edit"></i>
@@ -475,6 +579,16 @@
                 <input type="text" name="title" placeholder="Degree/Cert Title" required>
                 <input type="text" name="institution" placeholder="Institution" required>
                 <input type="text" name="year" placeholder="Year">
+                <div class="pin-row">
+                    <label class="pin-checkbox-label">
+                        <input type="checkbox" name="is_pinned" value="1">
+                        <i class="fas fa-thumbtack" style="color: var(--accent);"></i> Pin to top
+                    </label>
+                    <label style="color: #94a3b8; font-size: 0.8rem;">
+                        Order:
+                        <input type="number" name="sort_order" value="0" class="order-input">
+                    </label>
+                </div>
                 <label style="font-size: 0.8rem; color: var(--accent);">Cert Image / Logo (Direct Upload or URL)</label>
                 <input type="file" name="image_url_file" accept="image/*">
                 <input type="text" name="image_url" placeholder="Cert Image/Logo URL (Optional)">
@@ -488,8 +602,16 @@
                 <table>
                     {% for item in education %}
                     <tr>
-                        <td>{{ item.title }} - {{ item.type }}</td>
-                        <td style="text-align: right;">
+                        <td>
+                            {{ item.title }} - {{ item.type }}
+                            {% if item.is_pinned %}
+                            <span class="pinned-badge"><i class="fas fa-thumbtack"></i> Pinned</span>
+                            {% endif %}
+                            {% if item.sort_order %}
+                            <span class="order-meta">#{{ item.sort_order }}</span>
+                            {% endif %}
+                        </td>
+                        <td style="text-align: right; white-space: nowrap;">
                             <a href="/admin/edit/education/{{ item.id }}"
                                 style="color: var(--accent); margin-right: 12px;">
                                 <i class="fas fa-edit"></i>

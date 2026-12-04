@@ -15,6 +15,12 @@
             overflow-x: hidden;
         }
 
+        .hero {
+            min-height: auto !important;
+            padding-top: 82px !important;
+            padding-bottom: 28px !important;
+        }
+
         .filter-buttons {
             display: flex;
             flex-wrap: wrap;
@@ -85,6 +91,21 @@
             border: 1px solid rgba(56, 189, 248, 0.35);
         }
 
+        .pin-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            margin-left: 8px;
+            vertical-align: middle;
+            padding: 2px 9px;
+            border-radius: 999px;
+            font-size: 0.72rem;
+            font-weight: 700;
+            background: rgba(56, 189, 248, 0.18);
+            color: #38bdf8;
+            border: 1px solid rgba(56, 189, 248, 0.45);
+        }
+
         footer {
             margin-top: 40px;
             padding-bottom: 20px;
@@ -93,6 +114,11 @@
         @media (max-width: 600px) {
             body {
                 padding-bottom: 105px;
+            }
+
+            .hero {
+                padding-top: 72px !important;
+                padding-bottom: 22px !important;
             }
 
             .item-media-box {
@@ -254,7 +280,12 @@
                     </div>
                     {% endif %}
                     <div class="project-info">
-                        <h4>{{ exp.title }}</h4>
+                        <h4>
+                            {{ exp.title }}
+                            {% if exp.is_pinned %}
+                            <span class="pin-badge"><i class="fas fa-thumbtack"></i> Pinned</span>
+                            {% endif %}
+                        </h4>
                         <p class="project-tag">{{ exp.company }} | {{ exp.duration }}</p>
                         <p>{{ exp.description }}</p>
                     </div>
@@ -277,7 +308,12 @@
                     </div>
                     {% endif %}
                     <div class="project-info">
-                        <h4>{{ item.title }}</h4>
+                        <h4>
+                            {{ item.title }}
+                            {% if item.is_pinned %}
+                            <span class="pin-badge"><i class="fas fa-thumbtack"></i> Pinned</span>
+                            {% endif %}
+                        </h4>
                         <p class="project-tag">{{ item.institution }} | {{ item.year }}</p>
                         <span class="badge">{{ item.type or 'Education' }}</span>
                     </div>
@@ -291,7 +327,12 @@
                     </div>
                     {% endif %}
                     <div class="project-info">
-                        <h4>{{ item.title }}</h4>
+                        <h4>
+                            {{ item.title }}
+                            {% if item.is_pinned %}
+                            <span class="pin-badge"><i class="fas fa-thumbtack"></i> Pinned</span>
+                            {% endif %}
+                        </h4>
                         <p class="project-tag">{{ item.institution }} | {{ item.year }}</p>
                         <span class="badge">{{ item.type or 'Certificate' }}</span>
                     </div>
@@ -361,7 +402,12 @@
                         {% endif %}
                     </div>
                     <div class="project-info">
-                        <h4>{{ project.name }}</h4>
+                        <h4>
+                            {{ project.name }}
+                            {% if project.is_pinned %}
+                            <span class="pin-badge"><i class="fas fa-thumbtack"></i> Featured</span>
+                            {% endif %}
+                        </h4>
                         <p class="project-tag">{{ project.tech_stack }}</p>
                         <p>{{ project.description }}</p>
                         {% if project.link %}
