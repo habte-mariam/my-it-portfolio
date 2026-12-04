@@ -404,31 +404,27 @@ def delete_entry(table_name, id):
 @app.route('/admin/edit/<table_name>/<int:id>')
 @login_required
 def edit_entry(table_name, id):
-    item = supabase.table(table_name).select("*").eq("id", id).single().execute().data
-    return render_template('edit.html', item=item, table_name=table_name)
-
-
-@app.route('/admin/save/<table_name>/<int:id>', methods=['POST'])
-@login_required
-def save_entry(table_name, id):
-    data = request.form.to_dict()
-
-    if table_name in ("experience", "projects", "education", "education_certs"):
-        _normalize_pin_and_order(data)
-
-    ok, err_msg = _process_uploaded_images(data, request.files, folder=table_name)
-    if not ok:
-        flash(err_msg, "danger")
-        return redirect(url_for('admin_dashboard'))
+    target_table = "education_certs" if table_name in ("education_certs", "certs") else table_name
 
     try:
-        supabase.table(table_name).update(data).eq("id", id).execute()
-        flash(f"{table_name} updated successfully! ✅", "success")
+        res = supabase.table(target_table).select("*").eq("id", id).execute()
+        item = res.data[0] if res.data else None
+
+        # Certificates created via add_education are stored in education_certs
+        if not item and target_table == "education":
+            cert_res = supabase.table("education_certs").select("*").eq("id", id).execute()
+            if cert_res.data:
+                item = cert_res.data[0]
+                target_table = "education_certs"
+
+        if not item:
+            flash("መረጃው አልተገኘም (Item not found).", "danger")
+            return redirect(url_for('admin_dashboard'))
+
+        return render_template('edit.html', item=item, table_name=target_table)
     except Exception as e:
-        flash(f"Update failed: {e}", "danger")
-
-    return redirect(url_for('admin_dashboard'))
-
+        flash(f"Edit load error: {e}", "danger")
+        return redirect(url_for('admin_dashboard'))
 
 # --- Contact Form ---
 @app.route('/send_message', methods=['POST'])
