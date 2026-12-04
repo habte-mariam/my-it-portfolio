@@ -205,7 +205,8 @@ nav {
 .hero-img {
     width: calc(100% - 10px);
     height: calc(100% - 10px);
-    object-fit: cover;
+    object-fit: contain;
+    background-color: #0f172a;
     border-radius: 15px;
     z-index: 2;
     position: relative;
@@ -372,13 +373,13 @@ nav {
     width: 240px;
     height: 240px;
     border-radius: 25px;
-    object-fit: cover;
+    object-fit: contain;
+    background-color: #0f172a;
     border: 4px solid rgba(255, 255, 255, 0.1);
     box-shadow: 0 15px 35px rgba(0, 0, 0, 0.4);
     position: relative;
     z-index: 20;
     transition: all 0.3s ease-out;
-    background-color: transparent;
 }
 
 .about-photo img:hover {
@@ -514,6 +515,7 @@ nav {
     position: relative;
     width: 100%;
     height: 220px;
+    background: #0f172a;
     overflow: hidden;
     border-radius: 12px;
     margin-bottom: 15px;
@@ -532,7 +534,7 @@ nav {
     left: 0;
     width: 100%;
     height: 100%;
-    object-fit: cover;
+    object-fit: contain;
     opacity: 0;
     transition: opacity 0.5s ease-in-out, transform 0.5s ease;
 }
@@ -542,7 +544,7 @@ nav {
 }
 
 .project-item:hover .project-img {
-    transform: scale(1.08);
+    transform: scale(1.03);
 }
 
 .slider-controls {
