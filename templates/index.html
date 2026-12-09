@@ -253,7 +253,7 @@
                             <img src="{{ about.image_url }}" alt="Habtie Tesfaw" id="tilt-photo">
                             {% else %}
                             <img src="{{ url_for('static', filename='me.jpg') }}?v=1" alt="Habtie Tesfaw" id="tilt-photo"
-                                style="display: block !important; visibility: visible !important; min-height: 200px; min-width: 200px; object-fit: cover;">
+                                style="display: block !important; visibility: visible !important; object-fit: contain;">
                             {% endif %}
                         </div>
                     </div>
