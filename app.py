@@ -425,6 +425,35 @@ def edit_entry(table_name, id):
     except Exception as e:
         flash(f"Edit load error: {e}", "danger")
         return redirect(url_for('admin_dashboard'))
+@app.route('/admin/save/<table_name>/<int:id>', methods=['POST'])
+@login_required
+def save_entry(table_name, id):
+    target_table = "education_certs" if table_name in ("education_certs", "certs") else table_name
+
+try:
+    data = request.form.to_dict()
+
+if target_table in ("experience", "projects", "education", "education_certs"):
+    _normalize_pin_and_order(data)
+
+ok, err_msg = _process_uploaded_images(data, request.files, folder=target_table)
+if not ok:
+    flash(f"Image upload error: {err_msg}", "danger")
+    return redirect(url_for('edit_entry', table_name=target_table, id=id))
+
+data.pop('id', None)
+data.pop('created_at', None)
+
+for k in list(data.keys()):
+    if k.startswith("image_url") and data[k] == "":
+        data[k] = None
+
+supabase.table(target_table).update(data).eq("id", id).execute()
+    flash("Changes saved successfully!", "success")
+return redirect(url_for('admin_dashboard'))
+except Exception as e:
+    flash(f"Save error: {e}", "danger")
+    return redirect(url_for('edit_entry', table_name=target_table, id=id))
 
 # --- Contact Form ---
 @app.route('/send_message', methods=['POST'])
