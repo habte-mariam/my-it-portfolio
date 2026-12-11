@@ -218,7 +218,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const injectButtons = () => {
         document.querySelectorAll('.card, .dynamic-card').forEach(card => {
             if (!card.querySelector('.dont-touch-btn')) {
-                const btn = document.createElement('button');
+                const btn = document.createElement('button'); btn.type = 'button';
                 btn.innerHTML = "Don't Touch 🚫";
                 btn.className = "dont-touch-btn";
 
@@ -331,7 +331,7 @@ document.addEventListener('DOMContentLoaded', () => {
     console.log(`${greeting} Welcome to Habtie Tesfaw's Portfolio!`);
     window.addEventListener('click', (e) => {
         const modal = document.getElementById('cv-popup');
-        if (e.target == modal) modal.style.display = "none";
+        if (e.target == modal) modal.classList.remove('active');
     });
 
 });
