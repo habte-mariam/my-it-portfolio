@@ -71,17 +71,15 @@ def get_user_location():
 
 
 def sort_by_pin_and_order(items):
-    def key_fn(item):
-        pinned = 1 if item.get("is_pinned") else 0
-        order_val = item.get("sort_order")
-        try:
-            order_num = int(order_val) if order_val is not None else 0
-        except (ValueError, TypeError):
-            order_num = 0
-        item_id = item.get("id") or 0
-        return (pinned, order_num, item_id)
-
-    return sorted(items or [], key=key_fn, reverse=True)
+   def safe_int(val):
+       try:
+           return int(val or 0)
+       except (TypeError, ValueError):
+           return 0
+    result = sorted(items or [], key=lambda x: safe_int(x.get('id')), reverse=True)
+    result = sorted(result, key=lambda x: safe_int(x.get('sort_order')))
+    result = sorted(result, key=lambda x: bool(x.get('is_pinned')), reverse=True)
+    return result
 
 
 def _normalize_pin_and_order(data):
@@ -292,6 +290,9 @@ def admin_upload_cv():
         return redirect(url_for('admin_dashboard'))
 
     file = request.files['user_cv']
+    if not file or file.filename == '':
+       flash("No file selected!", "danger")
+       return redirect(url_for('admin_dashboard'))
     success, message = upload_to_supabase(file)
     flash(message, "success" if success else "danger")
     return redirect(url_for('admin_dashboard'))
@@ -384,16 +385,18 @@ def add_entry(table_name):
 @app.route('/admin/delete/<table_name>/<int:id>')
 @login_required
 def delete_entry(table_name, id):
-    table_name = table_name.replace('add_', '')
-    if table_name in ["tech_bits", "tech_bite", "service"]:
-        table_name = "tech_bites" if "tech" in table_name else "services"
+    target_table = table_name.replace('add_', '')
+    table_map = {
+       "certs": "education_certs",
+       "project": "projects",
+       "service": "services",
+       "tech_bits": "tech_bites",
+       "tech_bite": "tech_bites",
+    }
+    target_table = table_map.get(target_table, target_table)
 
     try:
-        if table_name == "education":
-            supabase.table("education").delete().eq("id", id).execute()
-            supabase.table("education_certs").delete().eq("id", id).execute()
-        else:
-            supabase.table(table_name).delete().eq("id", id).execute()
+       supabase.table(target_table).delete().eq("id", id).execute()
         flash("መረጃው ተሰርዟል! 🗑️", "success")
     except Exception as e:
         flash(f"Error: {e}", "danger")
@@ -465,8 +468,15 @@ def send_message():
         "message": request.form.get('message'),
         "location": get_user_location()[0]
     }
+    if not supabase:
+       flash("Database is not configured.", "danger")
+       return redirect(url_for('home'))
+    if not all((data.get(k) or "").strip() for k in ("name", "email", "message")):
+       flash("Please fill in all required fields.", "danger")
+       return redirect(url_for('home'))
     try:
         supabase.table("messages").insert(data).execute()
+        flash("Message sent successfully!", "success")
         msg = Message(subject=f"New Portfolio Message: {data['name']}",
                       sender=app.config['MAIL_USERNAME'],
                       recipients=[app.config['MAIL_USERNAME']],
@@ -475,10 +485,9 @@ def send_message():
     except Exception as e:
         print(f"Email Error: {e}")
 
-    flash("መልእክትዎ በተሳካ ሁኔታ ተልኳል! (Message sent successfully!)", "success")
     return redirect(url_for('home'))
 
 
 if __name__ == '__main__':
     port = int(os.environ.get("PORT", 5000))
-    app.run(host='0.0.0.0', port=port, debug=True)
+    app.run(host='0.0.0.0', port=port, debug=os.getenv("FLASK_DEBUG", "false").lower() == "true")
