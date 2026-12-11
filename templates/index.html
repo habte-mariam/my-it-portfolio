@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="am">
+<html lang="en">
 
 <head>
     <meta charset="UTF-8">
@@ -8,7 +8,6 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
     <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/analytics.css') }}">
     <style>
         body {
             padding-bottom: 110px;
@@ -383,7 +382,7 @@
                 <div class="project-item project-card" data-tech="{{ (project.tech_stack or '') | lower }}">
                     <div class="project-img-wrapper">
                         <div class="project-slider" id="slider-{{ project.id }}">
-                            <img src="{{ project.image_url or url_for('static', filename='default-project.jpg') }}"
+                            <img src="{{ project.image_url or url_for('static', filename='procurement.jpg') }}"
                                 alt="{{ project.name }}" class="project-img active">
 
                             {% for i in range(2, 13) %}
